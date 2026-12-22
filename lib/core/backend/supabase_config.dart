@@ -22,6 +22,14 @@ abstract final class SupabaseConfig {
    * {{ .Token }}, add "PASSWORD_RESET_WITH_CODE": true to the env file
    * to use the 6-digit code screen instead.
    **/
+  /*
+   * authCallbackRedirect - where "confirm your email" (sign-up and
+   * email change) links send the user: back into the app, signed in.
+   * Also add it under Auth > URL Configuration > Redirect URLs.
+   **/
+  static const String authCallbackRedirect =
+      'com.wisdomdzontoh.foodapp://login-callback';
+
   static const String passwordResetRedirect =
       'com.wisdomdzontoh.foodapp://reset-password';
   static const bool passwordResetWithCode = bool.fromEnvironment(

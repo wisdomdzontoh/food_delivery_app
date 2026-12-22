@@ -4,7 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<!-- Password-reset email link opens the app (handled by supabase_flutter). -->
+	<!-- Email links (reset password, confirm email) open the app; supabase_flutter handles them. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

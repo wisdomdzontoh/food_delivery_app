@@ -32,7 +32,10 @@ class FakeAuthRepository implements AuthRepository {
     this.signUpError,
     this.verifyError,
     this.userId,
+    this.signUpOutcome = SignUpOutcome.signedIn,
   });
+
+  final SignUpOutcome signUpOutcome;
 
   // Signed-in user's id; null = signed out.
   String? userId;
@@ -63,6 +66,9 @@ class FakeAuthRepository implements AuthRepository {
   Stream<void> get passwordRecoveries => const Stream.empty();
 
   @override
+  Stream<void> get emailConfirmations => const Stream.empty();
+
+  @override
   Future<bool> restoreSession() async => userId != null;
 
   @override
@@ -85,11 +91,14 @@ class FakeAuthRepository implements AuthRepository {
   }) => _record('signIn', email, signInError);
 
   @override
-  Future<void> signUp({
+  Future<SignUpOutcome> signUp({
     required String name,
     required String email,
     required String password,
-  }) => _record('signUp', email, signUpError);
+  }) async {
+    await _record('signUp', email, signUpError);
+    return signUpOutcome;
+  }
 
   @override
   Future<void> sendPasswordResetCode({required String email}) =>

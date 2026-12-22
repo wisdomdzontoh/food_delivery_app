@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/features/auth/domain/auth_exception.dart';
+import 'package:food_delivery_app/features/auth/domain/auth_repository.dart';
+import 'package:food_delivery_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:food_delivery_app/features/auth/presentation/screens/sign_up_screen.dart';
 
 import '../../helpers/fakes.dart';
@@ -51,6 +53,20 @@ void main() {
 
     expect(auth.calls, ['signUp']);
     expect(find.text('ACCESS LOCATION'), findsOneWidget);
+  });
+
+  testWidgets('email confirmation shows a dialog, then Log In', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(signUpOutcome: SignUpOutcome.confirmEmail);
+    await pumpScreen(tester, const SignUpScreen(), auth: auth);
+
+    await _fill(tester);
+
+    expect(find.text('Confirm your email'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('a taken email shows the server message', (tester) async {

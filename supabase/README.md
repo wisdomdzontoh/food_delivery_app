@@ -12,7 +12,9 @@ Everything the app needs is in two SQL files:
 1. **Create a project** at supabase.com (free tier is fine). Pick the region closest to your users.
 2. **Run the SQL.** Open SQL Editor → New query, paste `migrations/20261222000000_init.sql`, then Run. Do the same with `seed.sql`.
    With the Supabase CLI you can run `supabase link` + `supabase db push` instead, then run the seed.
-3. **Auth → URL Configuration → Redirect URLs:** add `com.wisdomdzontoh.foodapp://reset-password`.
+3. **Auth → URL Configuration:**
+   * *Redirect URLs:* add `com.wisdomdzontoh.foodapp://reset-password` and `com.wisdomdzontoh.foodapp://login-callback`.
+   * *Site URL:* set to `com.wisdomdzontoh.foodapp://login-callback`. It is the fallback for any email without its own link; the default `localhost:3000` only works for web apps.
    The default reset email's link opens the app on Reset Password. This works on the free plan, with no template change.
    The link must be opened on the same phone that asked for it (PKCE).
    *Optional, needs custom SMTP:* to use the 6-digit code screen instead, make the Reset Password template send `{{ .Token }}` and add `"PASSWORD_RESET_WITH_CODE": true` to `env/supabase.json`.

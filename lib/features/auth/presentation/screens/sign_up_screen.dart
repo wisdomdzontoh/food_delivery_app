@@ -11,6 +11,7 @@ import 'package:food_delivery_app/core/utils/validators.dart';
 import 'package:food_delivery_app/core/widgets/app_text_field.dart';
 import 'package:food_delivery_app/core/widgets/password_field.dart';
 import 'package:food_delivery_app/core/widgets/primary_button.dart';
+import 'package:food_delivery_app/features/auth/domain/auth_repository.dart';
 import 'package:food_delivery_app/features/auth/presentation/controllers/sign_up_controller.dart';
 import 'package:food_delivery_app/features/auth/presentation/widgets/auth_scaffold.dart';
 
@@ -47,18 +48,46 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 
   /*
-   * _submit - validate, create the account, then leave the auth flow.
+   * _submit - validate, create the account. Signed in: continue to
+   * Location Access. Confirmation needed: say so clearly, then back to
+   * Log In (the email link reopens the app signed in).
    **/
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
-    final success = await ref.read(signUpControllerProvider.notifier).signUp(
+    final email = _emailController.text.trim();
+    final outcome = await ref.read(signUpControllerProvider.notifier).signUp(
           name: _nameController.text.trim(),
-          email: _emailController.text.trim(),
+          email: email,
           password: _passwordController.text,
         );
-    if (!success || !mounted) return;
+    if (outcome == null || !mounted) return;
+    if (outcome == SignUpOutcome.confirmEmail) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Confirm your email'),
+          content: Text(
+            'We sent a link to $email. Open it on this phone to finish '
+            'signing up.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (_) => false,
+      );
+      return;
+    }
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.locationAccess,
       (_) => false,

@@ -5,6 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:food_delivery_app/core/backend/supabase_config.dart';
 import 'package:food_delivery_app/core/backend/supabase_guard.dart';
 import 'package:food_delivery_app/core/backend/supabase_providers.dart';
 import 'package:food_delivery_app/core/errors/app_exception.dart';
@@ -53,7 +54,10 @@ class SupabaseProfileRepository implements ProfileRepository {
         final user = _user;
         final email = profile.email.trim();
         if (email.isNotEmpty && email != user.email) {
-          await _client.auth.updateUser(UserAttributes(email: email));
+          await _client.auth.updateUser(
+            UserAttributes(email: email),
+            emailRedirectTo: SupabaseConfig.authCallbackRedirect,
+          );
         }
         final row = await _client
             .from('profiles')

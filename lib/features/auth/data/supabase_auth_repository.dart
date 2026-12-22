@@ -60,6 +60,9 @@ class SupabaseAuthRepository implements AuthRepository {
     required bool rememberMe,
   }) {
     return supabaseGuard(() async {
+      // Cleared first: the signedIn event below must not be mistaken
+      // for a confirmation link (see emailConfirmations).
+      await _prefs.setBool(StorageKeys.awaitingEmailConfirmation, false);
       await _auth.signInWithPassword(email: email.trim(), password: password);
       await _prefs.setBool(StorageKeys.rememberMe, rememberMe);
     });
@@ -70,7 +73,7 @@ class SupabaseAuthRepository implements AuthRepository {
    * copies it into public.profiles.
    **/
   @override
-  Future<void> signUp({
+  Future<SignUpOutcome> signUp({
     required String name,
     required String email,
     required String password,
@@ -80,15 +83,15 @@ class SupabaseAuthRepository implements AuthRepository {
         email: email.trim(),
         password: password,
         data: {'full_name': name.trim()},
+        emailRedirectTo: SupabaseConfig.authCallbackRedirect,
       );
       // "Confirm email" is on in the dashboard: no session yet.
       if (response.session == null) {
-        throw AuthException(
-          'We sent a confirmation link to ${email.trim()}. '
-          'Open it, then log in.',
-        );
+        await _prefs.setBool(StorageKeys.awaitingEmailConfirmation, true);
+        return SignUpOutcome.confirmEmail;
       }
       await _prefs.setBool(StorageKeys.rememberMe, true);
+      return SignUpOutcome.signedIn;
     });
   }
 
@@ -96,6 +99,22 @@ class SupabaseAuthRepository implements AuthRepository {
   Stream<void> get passwordRecoveries => _auth.onAuthStateChange
       .where((s) => s.event == AuthChangeEvent.passwordRecovery)
       .map((_) {});
+
+  /*
+   * emailConfirmations - a sign-in we didn't start from Log In, while a
+   * sign-up is waiting for confirmation, came from the email link.
+   **/
+  @override
+  Stream<void> get emailConfirmations => _auth.onAuthStateChange
+      .where(
+        (s) =>
+            s.event == AuthChangeEvent.signedIn &&
+            (_prefs.getBool(StorageKeys.awaitingEmailConfirmation) ?? false),
+      )
+      .asyncMap((_) async {
+        await _prefs.setBool(StorageKeys.awaitingEmailConfirmation, false);
+        await _prefs.setBool(StorageKeys.rememberMe, true);
+      });
 
   /*
    * sendPasswordResetCode - PKCE link: it must be opened on this phone

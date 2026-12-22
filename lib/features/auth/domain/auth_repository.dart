@@ -5,6 +5,12 @@
  **/
 
 /*
+ * SignUpOutcome - signedIn: continue into the app; confirmEmail: the
+ * account exists but its email must be confirmed (link sent).
+ **/
+enum SignUpOutcome { signedIn, confirmEmail }
+
+/*
  * AuthRepository - implementations throw AuthException on failure.
  **/
 abstract interface class AuthRepository {
@@ -33,6 +39,12 @@ abstract interface class AuthRepository {
   Stream<void> get passwordRecoveries;
 
   /*
+   * emailConfirmations - fires when the sign-up confirmation link
+   * opened the app and signed the new user in.
+   **/
+  Stream<void> get emailConfirmations;
+
+  /*
    * deleteAccount - permanently removes the account and its data.
    **/
   Future<void> deleteAccount();
@@ -48,10 +60,10 @@ abstract interface class AuthRepository {
   });
 
   /*
-   * signUp - create an account and sign the new user in. Throws
- * AuthException if the email must be confirmed first.
+   * signUp - create an account; signs in straight away unless the
+   * project requires email confirmation.
    **/
-  Future<void> signUp({
+  Future<SignUpOutcome> signUp({
     required String name,
     required String email,
     required String password,

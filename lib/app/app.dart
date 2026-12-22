@@ -1,7 +1,8 @@
 /*
  * app.dart - the root widget of the application.
  * Applies the app theme, hands navigation to AppRouter, and reacts to
- * app-wide auth events (the password-reset email link).
+ * app-wide auth events (email links for password reset and sign-up
+ * confirmation).
  **/
 import 'dart:async';
 
@@ -27,36 +28,56 @@ class FoodApp extends ConsumerStatefulWidget {
 class _FoodAppState extends ConsumerState<FoodApp> {
   // Lets us navigate from outside any screen's context.
   final _navigatorKey = GlobalKey<NavigatorState>();
-  StreamSubscription<void>? _recoveries;
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final List<StreamSubscription<void>> _subscriptions = [];
 
   /*
    * initState - when the reset link opens the app, supabase_flutter
    * starts a recovery session and we show Reset Password on top of
    * whatever is open (the splash is removed so it can't redirect).
+   * The sign-up confirmation link signs the user in: continue the
+   * sign-up flow (Location Access), as if sign-up had logged in.
    **/
   @override
   void initState() {
     super.initState();
-    _recoveries = ref
-        .read(authRepositoryProvider)
-        .passwordRecoveries
-        .listen((_) => _openResetPassword());
+    final auth = ref.read(authRepositoryProvider);
+    _subscriptions.addAll([
+      auth.passwordRecoveries.listen(
+        (_) => _navigate(
+          AppRoutes.resetPassword,
+          keepLogin: true,
+          arguments: const ResetPasswordArgs(email: ''),
+        ),
+      ),
+      auth.emailConfirmations.listen((_) {
+        _navigate(AppRoutes.locationAccess);
+        _messengerKey.currentState?.showSnackBar(
+          const SnackBar(content: Text('Email confirmed. Welcome!')),
+        );
+      }),
+    ]);
   }
 
-  void _openResetPassword() {
-    // On a cold start the navigator may not exist yet: wait a frame.
+  /*
+   * _navigate - after a frame: on a cold start the navigator may not
+   * exist yet.
+   **/
+  void _navigate(String route, {bool keepLogin = false, Object? arguments}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        AppRoutes.resetPassword,
-        (route) => route.settings.name == AppRoutes.login,
-        arguments: const ResetPasswordArgs(email: ''),
+        route,
+        (r) => keepLogin && r.settings.name == AppRoutes.login,
+        arguments: arguments,
       );
     });
   }
 
   @override
   void dispose() {
-    _recoveries?.cancel();
+    for (final s in _subscriptions) {
+      s.cancel();
+    }
     super.dispose();
   }
 
@@ -68,6 +89,7 @@ class _FoodAppState extends ConsumerState<FoodApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: _messengerKey,
       title: 'Food Delivery',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
