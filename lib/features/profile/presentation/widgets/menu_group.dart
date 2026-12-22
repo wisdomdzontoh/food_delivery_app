@@ -34,6 +34,7 @@ class MenuGroup extends StatelessWidget {
 /*
  * MenuTile - coloured icon in a white circle, label, chevron.
  * With [value] it becomes a read-only info row (Personal Info).
+ * [trailing] replaces the chevron (a Switch, a badge...).
  **/
 class MenuTile extends StatelessWidget {
   const MenuTile({
@@ -44,6 +45,7 @@ class MenuTile extends StatelessWidget {
     this.value,
     this.onTap,
     this.showChevron = true,
+    this.trailing,
   });
 
   final IconData icon;
@@ -52,6 +54,7 @@ class MenuTile extends StatelessWidget {
   final String? value;
   final VoidCallback? onTap;
   final bool showChevron;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +92,9 @@ class MenuTile extends StatelessWidget {
                       ],
                     ),
             ),
-            if (showChevron && onTap != null)
+            if (trailing != null)
+              trailing!
+            else if (showChevron && onTap != null)
               const Icon(Icons.chevron_right, color: AppColors.textHeading),
           ],
         ),

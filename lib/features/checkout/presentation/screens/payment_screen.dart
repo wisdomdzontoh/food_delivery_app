@@ -16,6 +16,7 @@ import 'package:food_delivery_app/core/widgets/screen_top_bar.dart';
 import 'package:food_delivery_app/features/cart/presentation/providers/cart_controller.dart';
 import 'package:food_delivery_app/features/checkout/domain/payment_method.dart';
 import 'package:food_delivery_app/features/checkout/presentation/controllers/checkout_controllers.dart';
+import 'package:food_delivery_app/features/checkout/presentation/screens/add_card_screen.dart';
 import 'package:food_delivery_app/features/checkout/presentation/widgets/brand_logo.dart';
 import 'package:food_delivery_app/features/checkout/presentation/widgets/payment_method_tile.dart';
 
@@ -120,9 +121,10 @@ class PaymentScreen extends ConsumerWidget {
                         if (method.isCard) ...[
                           const SizedBox(height: AppSizes.md),
                           _AddNewButton(
-                            onPressed: () => Navigator.of(
-                              context,
-                            ).pushNamed(AppRoutes.addCard),
+                            onPressed: () => Navigator.of(context).pushNamed(
+                              AppRoutes.addCard,
+                              arguments: AddCardPurpose.checkout,
+                            ),
                           ),
                         ],
                       ],

@@ -30,6 +30,12 @@ abstract final class AppRoutes {
   static const String courierChat = '/courier-chat'; // args: Courier
   static const String orders = '/orders';
   static const String favourites = '/favourites';
+  static const String notifications = '/notifications';
+  static const String faqs = '/faqs';
+  static const String reviews = '/reviews';
+  static const String settings = '/settings';
+  static const String legal = '/legal'; // args: LegalDocument
+  static const String paymentMethods = '/payment-methods';
   static const String profile = '/profile';
   static const String personalInfo = '/personal-info';
   static const String editProfile = '/edit-profile';

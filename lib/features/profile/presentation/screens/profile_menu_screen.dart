@@ -9,9 +9,9 @@ import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
 import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/theme/app_colors.dart';
-import 'package:food_delivery_app/core/widgets/app_snack_bar.dart';
 import 'package:food_delivery_app/core/widgets/async_value_view.dart';
 import 'package:food_delivery_app/core/widgets/screen_top_bar.dart';
+import 'package:food_delivery_app/features/notifications/presentation/providers/notifications_controller.dart';
 import 'package:food_delivery_app/features/profile/domain/user_profile.dart';
 import 'package:food_delivery_app/features/profile/presentation/providers/profile_providers.dart';
 import 'package:food_delivery_app/features/profile/presentation/widgets/menu_group.dart';
@@ -61,7 +61,7 @@ class ProfileMenuScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listenForErrors(signOutProvider, context);
     final navigator = Navigator.of(context);
-    void soon(String what) => AppSnackBar.show(context, '$what is coming soon');
+    final unread = ref.watch(unreadNotificationsProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -119,13 +119,21 @@ class ProfileMenuScreen extends ConsumerWidget {
                         icon: Icons.notifications_none,
                         iconColor: AppColors.accentGold,
                         label: 'Notifications',
-                        onTap: () => soon('Notifications'),
+                        trailing: unread == 0
+                            ? null
+                            : Badge.count(
+                                count: unread,
+                                backgroundColor: AppColors.primary,
+                              ),
+                        onTap: () =>
+                            navigator.pushNamed(AppRoutes.notifications),
                       ),
                       MenuTile(
                         icon: Icons.credit_card,
                         iconColor: AppColors.accentBlue,
                         label: 'Payment Method',
-                        onTap: () => navigator.pushNamed(AppRoutes.payment),
+                        onTap: () =>
+                            navigator.pushNamed(AppRoutes.paymentMethods),
                       ),
                     ],
                   ),
@@ -136,19 +144,19 @@ class ProfileMenuScreen extends ConsumerWidget {
                         icon: Icons.help_outline,
                         iconColor: AppColors.accentOrange,
                         label: 'FAQs',
-                        onTap: () => soon('FAQs'),
+                        onTap: () => navigator.pushNamed(AppRoutes.faqs),
                       ),
                       MenuTile(
                         icon: Icons.rate_review_outlined,
                         iconColor: AppColors.accentTeal,
                         label: 'User Reviews',
-                        onTap: () => soon('User reviews'),
+                        onTap: () => navigator.pushNamed(AppRoutes.reviews),
                       ),
                       MenuTile(
                         icon: Icons.settings_outlined,
                         iconColor: AppColors.accentIndigo,
                         label: 'Settings',
-                        onTap: () => soon('Settings'),
+                        onTap: () => navigator.pushNamed(AppRoutes.settings),
                       ),
                     ],
                   ),

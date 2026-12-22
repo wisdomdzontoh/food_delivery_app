@@ -65,6 +65,16 @@ class DemoPaymentRepository implements PaymentRepository {
     return card;
   }
 
+  /*
+   * removeCard - unknown ids are ignored (already gone).
+   **/
+  @override
+  Future<void> removeCard(String cardId) async {
+    await Future<void>.delayed(delay ~/ 2);
+    _cards.removeWhere((c) => c.id == cardId);
+    _declinedIds.remove(cardId);
+  }
+
   @override
   Future<void> charge({
     required PaymentMethodType method,

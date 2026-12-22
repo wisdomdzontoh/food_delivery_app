@@ -21,10 +21,12 @@ import 'package:food_delivery_app/features/catalog/presentation/screens/favourit
 import 'package:food_delivery_app/features/catalog/presentation/screens/food_details_screen.dart';
 import 'package:food_delivery_app/features/catalog/presentation/screens/restaurant_screen.dart';
 import 'package:food_delivery_app/features/checkout/presentation/screens/add_card_screen.dart';
+import 'package:food_delivery_app/features/checkout/presentation/screens/payment_methods_screen.dart';
 import 'package:food_delivery_app/features/checkout/presentation/screens/payment_screen.dart';
 import 'package:food_delivery_app/features/checkout/presentation/screens/payment_success_screen.dart';
 import 'package:food_delivery_app/features/home/presentation/screens/home_screen.dart';
 import 'package:food_delivery_app/features/location/presentation/screens/location_access_screen.dart';
+import 'package:food_delivery_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:food_delivery_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:food_delivery_app/features/orders/domain/order.dart';
 import 'package:food_delivery_app/features/orders/presentation/screens/courier_call_screen.dart';
@@ -37,8 +39,13 @@ import 'package:food_delivery_app/features/profile/presentation/screens/addresse
 import 'package:food_delivery_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:food_delivery_app/features/profile/presentation/screens/personal_info_screen.dart';
 import 'package:food_delivery_app/features/profile/presentation/screens/profile_menu_screen.dart';
+import 'package:food_delivery_app/features/reviews/presentation/screens/reviews_screen.dart';
 import 'package:food_delivery_app/features/search/presentation/screens/search_screen.dart';
+import 'package:food_delivery_app/features/settings/domain/legal_document.dart';
+import 'package:food_delivery_app/features/settings/presentation/screens/legal_screen.dart';
+import 'package:food_delivery_app/features/settings/presentation/screens/settings_screen.dart';
 import 'package:food_delivery_app/features/splash/presentation/screens/splash_screen.dart';
+import 'package:food_delivery_app/features/support/presentation/screens/faq_screen.dart';
 
 /*
  * AppRouter - the single place that knows which widget each route shows.
@@ -76,7 +83,16 @@ abstract final class AppRouter {
       AppRoutes.favourites => const FavouritesScreen(),
       AppRoutes.cart => const CartScreen(),
       AppRoutes.payment => const PaymentScreen(),
-      AppRoutes.addCard => const AddCardScreen(),
+      AppRoutes.addCard => AddCardScreen(
+        purpose: args is AddCardPurpose ? args : AddCardPurpose.checkout,
+      ),
+      AppRoutes.paymentMethods => const PaymentMethodsScreen(),
+      AppRoutes.notifications => const NotificationsScreen(),
+      AppRoutes.faqs => const FaqScreen(),
+      AppRoutes.reviews => const ReviewsScreen(),
+      AppRoutes.settings => const SettingsScreen(),
+      AppRoutes.legal when args is LegalDocument =>
+        LegalScreen(document: args),
       AppRoutes.paymentSuccess when args is String =>
         PaymentSuccessScreen(orderId: args),
       AppRoutes.tracking when args is String =>

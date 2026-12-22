@@ -29,6 +29,11 @@ final addCardProvider =
       AddCardController.new,
     );
 
+final removeCardProvider =
+    AsyncNotifierProvider.autoDispose<RemoveCardController, void>(
+      RemoveCardController.new,
+    );
+
 final placeOrderProvider =
     AsyncNotifierProvider.autoDispose<PlaceOrderController, void>(
       PlaceOrderController.new,
@@ -54,6 +59,24 @@ class SavedCardsController extends AsyncNotifier<List<SavedCard>> {
 
   void append(SavedCard card) =>
       state = AsyncData([...state.value ?? const [], card]);
+
+  void drop(String cardId) => state = AsyncData([
+    for (final c in state.value ?? const <SavedCard>[])
+      if (c.id != cardId) c,
+  ]);
+}
+
+/*
+ * RemoveCardController - deletes on the server, then from the list.
+ **/
+class RemoveCardController extends AsyncActionNotifier {
+  Future<bool> remove(String cardId) {
+    return run(() async {
+      final cards = ref.read(savedCardsProvider.notifier);
+      await ref.read(paymentRepositoryProvider).removeCard(cardId);
+      cards.drop(cardId);
+    });
+  }
 }
 
 /*

@@ -10,16 +10,20 @@ import 'package:food_delivery_app/core/widgets/primary_button.dart';
 import 'package:food_delivery_app/features/orders/domain/order.dart';
 
 /*
- * RateOrderSheet - [show] resolves to the chosen stars (or null).
- * Sending the review to the API is wired up with the backend.
+ * RatingInput - what the sheet returns.
+ **/
+typedef RatingInput = ({int stars, String comment});
+
+/*
+ * RateOrderSheet - [show] resolves to the rating (or null if closed).
  **/
 class RateOrderSheet extends StatefulWidget {
   const RateOrderSheet({super.key, required this.order});
 
   final Order order;
 
-  static Future<int?> show(BuildContext context, Order order) {
-    return showModalBottomSheet<int>(
+  static Future<RatingInput?> show(BuildContext context, Order order) {
+    return showModalBottomSheet<RatingInput>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -34,6 +38,13 @@ class RateOrderSheet extends StatefulWidget {
 
 class _RateOrderSheetState extends State<RateOrderSheet> {
   int _stars = 0;
+  final _comment = TextEditingController();
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +82,12 @@ class _RateOrderSheetState extends State<RateOrderSheet> {
             ],
           ),
           const SizedBox(height: AppSizes.md),
-          const TextField(
+          TextField(
+            controller: _comment,
             maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
             style: AppTextStyles.input,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Tell us more (optional)',
             ),
           ),
@@ -83,7 +96,9 @@ class _RateOrderSheetState extends State<RateOrderSheet> {
             label: 'Submit',
             onPressed: _stars == 0
                 ? null
-                : () => Navigator.of(context).pop(_stars),
+                : () => Navigator.of(
+                    context,
+                  ).pop((stars: _stars, comment: _comment.text)),
           ),
         ],
       ),

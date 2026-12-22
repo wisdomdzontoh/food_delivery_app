@@ -1,5 +1,6 @@
 /*
- * add_card_screen.dart - card form; saves the card, then pays.
+ * add_card_screen.dart - card form. From checkout it saves the card
+ * and pays; from Payment Methods it only saves.
  **/
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:food_delivery_app/core/constants/app_sizes.dart';
 import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/utils/input_formatters.dart';
 import 'package:food_delivery_app/core/utils/validators.dart';
+import 'package:food_delivery_app/core/widgets/app_snack_bar.dart';
 import 'package:food_delivery_app/core/widgets/app_text_field.dart';
 import 'package:food_delivery_app/core/widgets/circle_icon_button.dart';
 import 'package:food_delivery_app/core/widgets/primary_button.dart';
@@ -17,10 +19,17 @@ import 'package:food_delivery_app/core/widgets/screen_top_bar.dart';
 import 'package:food_delivery_app/features/checkout/presentation/controllers/checkout_controllers.dart';
 
 /*
+ * AddCardPurpose - passed as the route argument.
+ **/
+enum AddCardPurpose { checkout, save }
+
+/*
  * AddCardScreen - AutofillGroup lets the OS offer saved cards.
  **/
 class AddCardScreen extends ConsumerStatefulWidget {
-  const AddCardScreen({super.key});
+  const AddCardScreen({super.key, this.purpose = AddCardPurpose.checkout});
+
+  final AddCardPurpose purpose;
 
   @override
   ConsumerState<AddCardScreen> createState() => _AddCardScreenState();
@@ -42,7 +51,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   }
 
   /*
-   * _submit - validate, save the card, then place the order.
+   * _submit - validate, save the card, then pay (checkout) or close.
    **/
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
@@ -54,6 +63,11 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       cvc: _cvc.text,
     );
     if (!added || !mounted) return;
+    if (widget.purpose == AddCardPurpose.save) {
+      AppSnackBar.show(context, 'Card saved');
+      Navigator.of(context).pop();
+      return;
+    }
     final order = await ref.read(placeOrderProvider.notifier).placeOrder();
     if (order == null || !mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil(
@@ -158,7 +172,9 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSizes.screenPadding),
               child: PrimaryButton(
-                label: 'Add & make payment',
+                label: widget.purpose == AddCardPurpose.save
+                    ? 'Save card'
+                    : 'Add & make payment',
                 isLoading: busy,
                 onPressed: _submit,
               ),

@@ -20,12 +20,16 @@ class SearchInput extends StatelessWidget {
     required this.onChanged,
     required this.onSubmitted,
     this.focusNode,
+    this.hintText = 'Search dishes, restaurants',
+    this.autofocus = true,
   });
 
   final TextEditingController controller;
   final FocusNode? focusNode;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
+  final String hintText;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +40,13 @@ class SearchInput extends StatelessWidget {
     return TextField(
       controller: controller,
       focusNode: focusNode,
-      autofocus: true,
+      autofocus: autofocus,
       textInputAction: TextInputAction.search,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       style: AppTextStyles.input,
       decoration: InputDecoration(
-        hintText: 'Search dishes, restaurants',
+        hintText: hintText,
         fillColor: AppColors.searchFill,
         border: border,
         enabledBorder: border,

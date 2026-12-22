@@ -34,8 +34,14 @@ void main() {
     expect(find.text('Pizza Calzone European'), findsOneWidget);
     expect(find.text(r'$40'), findsOneWidget);
 
-    final large = find.bySemanticsLabel('16 inch');
-    await tester.ensureVisible(large);
+    final large = find.text('16\u201D');
+    // The list builds lazily: scroll until the size row exists and
+    // is on screen (test fonts are wider, so it sits further down).
+    await tester.scrollUntilVisible(
+      large,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(large);
     await tester.tap(find.byTooltip('Increase quantity'));

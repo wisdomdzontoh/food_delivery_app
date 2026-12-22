@@ -17,6 +17,7 @@ import 'package:food_delivery_app/features/orders/domain/order.dart';
 import 'package:food_delivery_app/features/orders/presentation/providers/orders_providers.dart';
 import 'package:food_delivery_app/features/orders/presentation/widgets/order_card.dart';
 import 'package:food_delivery_app/features/orders/presentation/widgets/rate_order_sheet.dart';
+import 'package:food_delivery_app/features/reviews/presentation/providers/reviews_controller.dart';
 
 /*
  * MyOrdersScreen - DefaultTabController wires TabBar to TabBarView
@@ -166,10 +167,16 @@ class _OrderList extends ConsumerWidget {
                   ),
                   secondaryLabel: 'Rate',
                   onSecondary: () async {
-                    final stars = await RateOrderSheet.show(context, order);
-                    if (stars != null && context.mounted) {
-                      AppSnackBar.show(context, 'Thanks for rating $stars stars!');
-                    }
+                    final rating = await RateOrderSheet.show(context, order);
+                    if (rating == null || !context.mounted) return;
+                    // Saved to User Reviews (API call comes with backend).
+                    ref
+                        .read(reviewsProvider.notifier)
+                        .addForOrder(order, rating.stars, rating.comment);
+                    AppSnackBar.show(
+                      context,
+                      'Thanks for rating ${rating.stars} stars!',
+                    );
                   },
                 );
               },

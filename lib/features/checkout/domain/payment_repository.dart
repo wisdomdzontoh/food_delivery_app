@@ -18,6 +18,8 @@ abstract interface class PaymentRepository {
     required String cvc,
   });
 
+  Future<void> removeCard(String cardId);
+
   // [cardId] is required for card methods, ignored for cash/PayPal.
   Future<void> charge({
     required PaymentMethodType method,

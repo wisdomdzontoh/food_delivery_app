@@ -9,6 +9,16 @@
  **/
 abstract final class StorageKeys {
   static const String onboardingCompleted = 'onboarding_completed';
+  static const String pushNotifications = 'settings_push_notifications';
+  static const String orderUpdates = 'settings_order_updates';
+  static const String promoEmails = 'settings_promo_emails';
+  static const String language = 'settings_language';
 
-  static const Set<String> all = {onboardingCompleted};
+  static const Set<String> all = {
+    onboardingCompleted,
+    pushNotifications,
+    orderUpdates,
+    promoEmails,
+    language,
+  };
 }

@@ -115,7 +115,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: AppSizes.sm),
-              Row(
+              // Wrap (not Row): with large system fonts the two items
+              // move onto separate lines instead of overflowing.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   // Nudge left so the box, not its tap area, aligns.
                   Transform.translate(
@@ -126,7 +130,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           setState(() => _rememberMe = value),
                     ),
                   ),
-                  const Spacer(),
                   LinkButton(
                     label: 'Forgot Password',
                     onPressed: isLoading
@@ -143,8 +146,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onPressed: _submit,
               ),
               const SizedBox(height: AppSizes.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     "Don't have an account?",
