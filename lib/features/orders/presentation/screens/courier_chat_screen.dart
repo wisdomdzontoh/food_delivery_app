@@ -6,20 +6,32 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/core/constants/app_durations.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
+import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/theme/app_colors.dart';
 import 'package:food_delivery_app/core/theme/app_text_styles.dart';
 import 'package:food_delivery_app/core/widgets/circle_icon_button.dart';
 import 'package:food_delivery_app/core/widgets/screen_top_bar.dart';
+import 'package:food_delivery_app/features/orders/domain/chat_message.dart';
 import 'package:food_delivery_app/features/orders/domain/order.dart';
 import 'package:food_delivery_app/features/orders/presentation/providers/chat_controller.dart';
 import 'package:food_delivery_app/features/orders/presentation/widgets/chat_bubble.dart';
 
 /*
+ * CourierChatArgs - route argument: the chat belongs to an order.
+ **/
+typedef CourierChatArgs = ({String orderId, Courier courier});
+
+/*
  * CourierChatScreen - list scrolls to the newest message on change.
  **/
 class CourierChatScreen extends ConsumerStatefulWidget {
-  const CourierChatScreen({super.key, required this.courier});
+  const CourierChatScreen({
+    super.key,
+    required this.orderId,
+    required this.courier,
+  });
 
+  final String orderId;
   final Courier courier;
 
   @override
@@ -37,9 +49,14 @@ class _CourierChatScreenState extends ConsumerState<CourierChatScreen> {
     super.dispose();
   }
 
-  void _send() {
-    ref.read(chatProvider.notifier).send(_input.text);
-    _input.clear();
+  /*
+   * _send - clears the box only once the server accepted the message.
+   **/
+  Future<void> _send() async {
+    final sent = await ref
+        .read(sendMessageProvider.notifier)
+        .send(widget.orderId, _input.text);
+    if (sent && mounted) _input.clear();
   }
 
   /*
@@ -58,8 +75,11 @@ class _CourierChatScreenState extends ConsumerState<CourierChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final messages = ref.watch(chatProvider);
-    ref.listen(chatProvider, (_, _) => _scrollToEnd());
+    ref.listenForErrors(sendMessageProvider, context);
+    final chat = chatProvider(widget.orderId);
+    final messages = ref.watch(chat).value ?? const <ChatMessage>[];
+    final sending = ref.watch(sendMessageProvider).isLoading;
+    ref.listen(chat, (_, _) => _scrollToEnd());
 
     return Scaffold(
       body: SafeArea(
@@ -115,7 +135,7 @@ class _CourierChatScreenState extends ConsumerState<CourierChatScreen> {
                       size: AppSizes.avatarSm + 2,
                       background: AppColors.primaryPale,
                       foreground: AppColors.primary,
-                      onPressed: _send,
+                      onPressed: sending ? null : _send,
                     ),
                   ),
                 ),

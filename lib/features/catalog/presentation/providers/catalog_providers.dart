@@ -6,7 +6,7 @@
  **/
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:food_delivery_app/features/catalog/data/demo_catalog_repository.dart';
+import 'package:food_delivery_app/features/catalog/data/supabase_catalog_repository.dart';
 import 'package:food_delivery_app/features/catalog/domain/catalog_repository.dart';
 import 'package:food_delivery_app/features/catalog/domain/category.dart';
 import 'package:food_delivery_app/features/catalog/domain/food_item.dart';

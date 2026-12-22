@@ -1,9 +1,7 @@
 /*
- * demo_catalog_repository.dart - CatalogRepository backed by local
- * sample data, with a short delay so loading states are visible.
+ * demo_catalog_repository.dart - in-memory CatalogRepository for tests
+ * and offline UI work (the app uses SupabaseCatalogRepository).
  **/
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:food_delivery_app/core/constants/app_durations.dart';
 import 'package:food_delivery_app/core/errors/app_exception.dart';
 import 'package:food_delivery_app/features/catalog/data/demo_catalog_data.dart';
@@ -11,14 +9,6 @@ import 'package:food_delivery_app/features/catalog/domain/catalog_repository.dar
 import 'package:food_delivery_app/features/catalog/domain/category.dart';
 import 'package:food_delivery_app/features/catalog/domain/food_item.dart';
 import 'package:food_delivery_app/features/catalog/domain/restaurant.dart';
-
-/*
- * catalogRepositoryProvider - swap DemoCatalogRepository for the API
- * implementation here; no screen changes needed.
- **/
-final catalogRepositoryProvider = Provider<CatalogRepository>(
-  (ref) => DemoCatalogRepository(),
-);
 
 /*
  * DemoCatalogRepository - filters the in-memory lists.

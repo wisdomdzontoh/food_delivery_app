@@ -1,20 +1,11 @@
 /*
- * demo_profile_repository.dart - in-memory ProfileRepository.
+ * demo_profile_repository.dart - in-memory ProfileRepository (tests).
  **/
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:food_delivery_app/core/constants/app_durations.dart';
 import 'package:food_delivery_app/core/utils/image_urls.dart';
 import 'package:food_delivery_app/features/profile/domain/address.dart';
 import 'package:food_delivery_app/features/profile/domain/profile_repository.dart';
 import 'package:food_delivery_app/features/profile/domain/user_profile.dart';
-
-/*
- * profileRepositoryProvider - replace with the API implementation.
- **/
-final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => DemoProfileRepository(),
-);
 
 /*
  * DemoProfileRepository - starts with the Figma sample user.
@@ -95,6 +86,4 @@ class DemoProfileRepository implements ProfileRepository {
     return _addresses;
   }
 
-  @override
-  Future<void> signOut() => Future<void>.delayed(readDelay);
 }

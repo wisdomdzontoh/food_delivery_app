@@ -34,7 +34,8 @@ class VerificationScreen extends ConsumerStatefulWidget {
  * _VerificationScreenState - owns the code controller.
  **/
 class _VerificationScreenState extends ConsumerState<VerificationScreen> {
-  static const int _codeLength = 4;
+  // Supabase emails 6-digit one-time codes.
+  static const int _codeLength = 6;
 
   final _codeController = TextEditingController();
 

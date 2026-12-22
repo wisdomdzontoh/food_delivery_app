@@ -29,7 +29,7 @@ void main() {
 
     // Verification shows the email; a full code submits by itself
     expect(find.text('jane@example.com'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '1234');
+    await tester.enterText(find.byType(TextField), '123456');
     await tester.pumpAndSettle();
 
     // Reset Password
@@ -54,7 +54,7 @@ void main() {
       auth: auth,
     );
 
-    await tester.enterText(find.byType(TextField), '9999');
+    await tester.enterText(find.byType(TextField), '999999');
     await tester.pumpAndSettle();
 
     expect(find.text('That code is incorrect'), findsOneWidget);

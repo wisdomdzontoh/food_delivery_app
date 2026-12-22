@@ -90,11 +90,25 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                for (var i = 0; i < widget.length; i++)
-                  _OtpBox(
-                    digit: i < text.length ? text[i] : '',
-                    isActive: i == activeIndex,
+                // Boxes shrink (never past otpBox) so 6 digits fit
+                // narrow phones.
+                for (var i = 0; i < widget.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSizes.sm),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppSizes.otpBox,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: _OtpBox(
+                          digit: i < text.length ? text[i] : '',
+                          isActive: i == activeIndex,
+                        ),
+                      ),
+                    ),
                   ),
+                ],
               ],
             ),
           ),
@@ -130,7 +144,8 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
 }
 
 /*
- * _OtpBox - one 62 px box; orange outline marks the next digit.
+ * _OtpBox - one square box (size from the parent); orange outline
+ * marks the next digit.
  **/
 class _OtpBox extends StatelessWidget {
   const _OtpBox({required this.digit, required this.isActive});
@@ -145,8 +160,6 @@ class _OtpBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: AppDurations.fast,
-      width: AppSizes.otpBox,
-      height: AppSizes.otpBox,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.inputFill,

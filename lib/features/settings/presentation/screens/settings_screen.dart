@@ -63,8 +63,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   /*
-   * _deleteAccount - destructive, so the user must confirm. The demo
-   * just signs out; the backend will erase the account.
+   * _deleteAccount - destructive, so the user must confirm. The
+   * server deletes the auth user; every table cascades from it.
    **/
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
@@ -91,7 +91,9 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    final done = await ref.read(signOutProvider.notifier).signOut();
+    final done = await ref
+        .read(deleteAccountProvider.notifier)
+        .deleteAccount();
     if (done && context.mounted) {
       Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.login,
@@ -102,7 +104,7 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listenForErrors(signOutProvider, context);
+    ref.listenForErrors(deleteAccountProvider, context);
     final s = ref.watch(settingsProvider);
     final save = ref.read(settingsProvider.notifier).save;
     final navigator = Navigator.of(context);

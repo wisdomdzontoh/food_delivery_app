@@ -99,8 +99,8 @@ abstract final class AppRouter {
         TrackingScreen(orderId: args),
       AppRoutes.courierCall when args is Courier =>
         CourierCallScreen(courier: args),
-      AppRoutes.courierChat when args is Courier =>
-        CourierChatScreen(courier: args),
+      AppRoutes.courierChat when args is CourierChatArgs =>
+        CourierChatScreen(orderId: args.orderId, courier: args.courier),
       AppRoutes.orders => const MyOrdersScreen(),
       AppRoutes.profile => const ProfileMenuScreen(),
       AppRoutes.personalInfo => const PersonalInfoScreen(),

@@ -134,7 +134,7 @@ class _OrderSheet extends StatelessWidget {
             TrackingTimeline(current: order.step),
           if (order.courier != null) ...[
             const Divider(height: AppSizes.xl, color: AppColors.divider),
-            CourierCard(courier: order.courier!),
+            CourierCard(orderId: order.id, courier: order.courier!),
           ],
         ],
       ),

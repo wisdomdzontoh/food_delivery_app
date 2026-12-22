@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/features/cart/presentation/providers/cart_controller.dart';
 import 'package:food_delivery_app/features/catalog/data/demo_catalog_repository.dart';
+import 'package:food_delivery_app/features/catalog/data/supabase_catalog_repository.dart';
 import 'package:food_delivery_app/features/catalog/presentation/screens/food_details_screen.dart';
 
 import '../../helpers/pump_screen.dart';

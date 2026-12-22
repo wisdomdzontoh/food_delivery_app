@@ -9,15 +9,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/app/router/app_router.dart';
 import 'package:food_delivery_app/core/theme/app_theme.dart';
-import 'package:food_delivery_app/features/auth/data/demo_auth_repository.dart';
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
+import 'package:food_delivery_app/features/catalog/data/supabase_favourites_repository.dart';
+import 'package:food_delivery_app/features/catalog/domain/favourites_repository.dart';
 
 import 'fakes.dart';
 import 'test_view.dart';
 
 /*
  * pumpScreen - [screen] becomes the first route; pushes go through
- * AppRouter. [auth] replaces the demo auth backend; [overrides] swaps
- * any other provider (e.g. a zero-delay catalog).
+ * AppRouter. [auth] replaces the Supabase auth backend; [overrides]
+ * swaps any other provider (e.g. a zero-delay catalog). Providers
+ * that would reach Supabase on their own get in-memory fakes here.
  **/
 Future<void> pumpScreen(
   WidgetTester tester,
@@ -31,6 +34,9 @@ Future<void> pumpScreen(
       overrides: [
         authRepositoryProvider.overrideWithValue(
           auth ?? FakeAuthRepository(),
+        ),
+        favouritesRepositoryProvider.overrideWithValue(
+          MemoryFavouritesRepository(),
         ),
         ...overrides,
       ],

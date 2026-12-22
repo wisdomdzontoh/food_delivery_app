@@ -7,7 +7,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:food_delivery_app/core/state/async_action_notifier.dart';
-import 'package:food_delivery_app/features/profile/data/demo_profile_repository.dart';
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
+import 'package:food_delivery_app/features/auth/presentation/providers/session_provider.dart';
+import 'package:food_delivery_app/features/profile/data/supabase_profile_repository.dart';
 import 'package:food_delivery_app/features/profile/domain/address.dart';
 import 'package:food_delivery_app/features/profile/domain/user_profile.dart';
 
@@ -51,13 +53,20 @@ final signOutProvider =
       SignOutController.new,
     );
 
+final deleteAccountProvider =
+    AsyncNotifierProvider.autoDispose<DeleteAccountController, void>(
+      DeleteAccountController.new,
+    );
+
 /*
  * ProfileController - loads once; [replace] stores a saved copy.
  **/
 class ProfileController extends AsyncNotifier<UserProfile> {
   @override
-  Future<UserProfile> build() =>
-      ref.read(profileRepositoryProvider).fetchProfile();
+  Future<UserProfile> build() {
+    ref.watch(sessionUserIdProvider); // reload for each account
+    return ref.read(profileRepositoryProvider).fetchProfile();
+  }
 
   void replace(UserProfile profile) => state = AsyncData(profile);
 }
@@ -67,8 +76,10 @@ class ProfileController extends AsyncNotifier<UserProfile> {
  **/
 class AddressesController extends AsyncNotifier<List<Address>> {
   @override
-  Future<List<Address>> build() =>
-      ref.read(profileRepositoryProvider).fetchAddresses();
+  Future<List<Address>> build() {
+    ref.watch(sessionUserIdProvider);
+    return ref.read(profileRepositoryProvider).fetchAddresses();
+  }
 
   void replace(List<Address> addresses) => state = AsyncData(addresses);
 
@@ -93,7 +104,10 @@ class AddressesController extends AsyncNotifier<List<Address>> {
  **/
 class SelectedAddressId extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() {
+    ref.watch(sessionUserIdProvider);
+    return null;
+  }
 
   void select(String id) => state = id;
 }
@@ -131,5 +145,13 @@ class SaveAddressController extends AsyncActionNotifier {
  **/
 class SignOutController extends AsyncActionNotifier {
   Future<bool> signOut() =>
-      run(() => ref.read(profileRepositoryProvider).signOut());
+      run(() => ref.read(authRepositoryProvider).signOut());
+}
+
+/*
+ * DeleteAccountController - Settings > Delete account.
+ **/
+class DeleteAccountController extends AsyncActionNotifier {
+  Future<bool> deleteAccount() =>
+      run(() => ref.read(authRepositoryProvider).deleteAccount());
 }

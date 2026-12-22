@@ -23,6 +23,7 @@ class AppNetworkImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius = BorderRadius.zero,
     this.semanticLabel,
+    this.fallbackIcon = Icons.restaurant,
   });
 
   // Widget tests set this to false: they have no network or disk
@@ -35,6 +36,8 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final BorderRadius borderRadius;
   final String? semanticLabel;
+  // Shown when [url] is empty or fails (e.g. Icons.person for avatars).
+  final IconData fallbackIcon;
 
   /*
    * build - a flat grey box while loading (no spinner flicker on fast
@@ -49,19 +52,20 @@ class AppNetworkImage extends StatelessWidget {
         child: const ColoredBox(color: AppColors.inputFill),
       );
     }
-    final image = CachedNetworkImage(
+    final fallback = ColoredBox(
+      color: AppColors.inputFill,
+      child: Center(child: Icon(fallbackIcon, color: AppColors.iconMuted)),
+    );
+    final image = url.isEmpty
+        ? fallback
+        : CachedNetworkImage(
       imageUrl: url,
       width: width,
       height: height,
       fit: fit,
       fadeInDuration: AppDurations.fast,
       placeholder: (_, _) => const ColoredBox(color: AppColors.inputFill),
-      errorWidget: (_, _, _) => const ColoredBox(
-        color: AppColors.inputFill,
-        child: Center(
-          child: Icon(Icons.restaurant, color: AppColors.iconMuted),
-        ),
-      ),
+      errorWidget: (_, _, _) => fallback,
     );
 
     return Semantics(

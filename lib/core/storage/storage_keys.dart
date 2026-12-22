@@ -13,6 +13,7 @@ abstract final class StorageKeys {
   static const String orderUpdates = 'settings_order_updates';
   static const String promoEmails = 'settings_promo_emails';
   static const String language = 'settings_language';
+  static const String rememberMe = 'auth_remember_me';
 
   static const Set<String> all = {
     onboardingCompleted,
@@ -20,5 +21,6 @@ abstract final class StorageKeys {
     orderUpdates,
     promoEmails,
     language,
+    rememberMe,
   };
 }

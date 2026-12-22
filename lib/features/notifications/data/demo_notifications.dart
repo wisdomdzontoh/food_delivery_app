@@ -1,6 +1,6 @@
 /*
- * demo_notifications.dart - sample inbox. With the backend these will
- * arrive by push (e.g. Firebase Cloud Messaging) and an inbox API.
+ * demo_notifications.dart - sample inbox for tests. Real ones are
+ * created by database triggers (see the Supabase migration).
  **/
 import 'package:food_delivery_app/core/utils/image_urls.dart';
 import 'package:food_delivery_app/features/notifications/domain/app_notification.dart';

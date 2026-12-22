@@ -4,7 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:food_delivery_app/core/state/async_action_notifier.dart';
-import 'package:food_delivery_app/features/auth/data/demo_auth_repository.dart';
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
 
 /*
  * loginControllerProvider - autoDispose: state is thrown away when the

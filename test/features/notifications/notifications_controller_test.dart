@@ -5,15 +5,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
+import 'package:food_delivery_app/features/notifications/data/demo_notifications.dart';
+import 'package:food_delivery_app/features/notifications/data/supabase_notifications_repository.dart';
+import 'package:food_delivery_app/features/notifications/domain/notifications_repository.dart';
 import 'package:food_delivery_app/features/notifications/presentation/providers/notifications_controller.dart';
 
+import '../../helpers/fakes.dart';
+
 /*
- * main - fresh container per test.
+ * main - fresh container per test, backed by an in-memory inbox.
  **/
 void main() {
   late ProviderContainer container;
 
-  setUp(() => container = ProviderContainer());
+  setUp(() async {
+    container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository(userId: 'test-user'),
+        ),
+        notificationsRepositoryProvider.overrideWithValue(
+          MemoryNotificationsRepository(demoNotifications(DateTime.now())),
+        ),
+      ],
+    );
+    // Start the inbox stream and let its first event arrive.
+    container.read(notificationsProvider);
+    await Future<void>.delayed(Duration.zero);
+  });
   tearDown(() => container.dispose());
 
   NotificationsController controller() =>

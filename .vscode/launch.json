@@ -1,0 +1,13 @@
+{
+  // Run/Debug in Cursor (F5) with the Supabase keys from env/supabase.json.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "food_delivery_app",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=env/supabase.json"]
+    }
+  ]
+}

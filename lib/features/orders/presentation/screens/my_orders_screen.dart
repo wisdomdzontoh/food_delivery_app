@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
+import 'package:food_delivery_app/core/errors/app_exception.dart';
 import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/theme/app_colors.dart';
 import 'package:food_delivery_app/core/theme/app_text_styles.dart';
@@ -169,14 +170,20 @@ class _OrderList extends ConsumerWidget {
                   onSecondary: () async {
                     final rating = await RateOrderSheet.show(context, order);
                     if (rating == null || !context.mounted) return;
-                    // Saved to User Reviews (API call comes with backend).
-                    ref
-                        .read(reviewsProvider.notifier)
-                        .addForOrder(order, rating.stars, rating.comment);
-                    AppSnackBar.show(
-                      context,
-                      'Thanks for rating ${rating.stars} stars!',
-                    );
+                    // Saved to the server; shows in User Reviews.
+                    try {
+                      await ref
+                          .read(reviewsProvider.notifier)
+                          .addForOrder(order, rating.stars, rating.comment);
+                      if (!context.mounted) return;
+                      AppSnackBar.show(
+                        context,
+                        'Thanks for rating ${rating.stars} stars!',
+                      );
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      AppSnackBar.show(context, AppException.messageFor(error));
+                    }
                   },
                 );
               },

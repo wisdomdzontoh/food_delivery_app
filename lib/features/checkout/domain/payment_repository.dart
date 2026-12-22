@@ -1,7 +1,9 @@
 /*
- * payment_repository.dart - contract for cards and charging.
- * The real implementation will tokenise cards with a provider SDK
- * (e.g. Stripe) so raw card numbers never reach our server.
+ * payment_repository.dart - contract for saved cards. Charging happens
+ * on the server inside place_order (see OrdersRepository), so payment
+ * and order creation succeed or fail together.
+ * Production: tokenise cards with a provider SDK (e.g. Stripe) so raw
+ * card numbers never reach our server.
  **/
 import 'package:food_delivery_app/features/checkout/domain/payment_method.dart';
 
@@ -9,6 +11,9 @@ import 'package:food_delivery_app/features/checkout/domain/payment_method.dart';
  * PaymentException-style failures are thrown as AppException.
  **/
 abstract interface class PaymentRepository {
+  // Like Stripe's test card: saving works, paying is declined.
+  static const String declineTestCard = '4000000000000002';
+
   Future<List<SavedCard>> savedCards();
 
   Future<SavedCard> addCard({
@@ -19,11 +24,4 @@ abstract interface class PaymentRepository {
   });
 
   Future<void> removeCard(String cardId);
-
-  // [cardId] is required for card methods, ignored for cash/PayPal.
-  Future<void> charge({
-    required PaymentMethodType method,
-    required int amountCents,
-    String? cardId,
-  });
 }

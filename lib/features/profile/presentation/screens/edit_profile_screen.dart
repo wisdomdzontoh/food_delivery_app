@@ -159,6 +159,7 @@ class _Avatar extends StatelessWidget {
       children: [
         AppNetworkImage(
           url: url,
+          fallbackIcon: Icons.person,
           width: AppSizes.avatarXl,
           height: AppSizes.avatarXl,
           borderRadius: BorderRadius.circular(AppSizes.avatarXl),

@@ -7,9 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:food_delivery_app/core/errors/app_exception.dart';
 import 'package:food_delivery_app/core/state/async_action_notifier.dart';
 import 'package:food_delivery_app/features/cart/presentation/providers/cart_controller.dart';
-import 'package:food_delivery_app/features/checkout/data/demo_payment_repository.dart';
+import 'package:food_delivery_app/features/auth/presentation/providers/session_provider.dart';
+import 'package:food_delivery_app/features/checkout/data/supabase_payment_repository.dart';
 import 'package:food_delivery_app/features/checkout/domain/payment_method.dart';
-import 'package:food_delivery_app/features/orders/data/demo_orders_repository.dart';
+import 'package:food_delivery_app/features/orders/data/supabase_orders_repository.dart';
 import 'package:food_delivery_app/features/orders/domain/order.dart';
 import 'package:food_delivery_app/features/orders/presentation/providers/orders_providers.dart';
 import 'package:food_delivery_app/features/profile/presentation/providers/profile_providers.dart';
@@ -54,8 +55,10 @@ class PaymentMethodSelection extends Notifier<PaymentMethodType> {
  **/
 class SavedCardsController extends AsyncNotifier<List<SavedCard>> {
   @override
-  Future<List<SavedCard>> build() =>
-      ref.read(paymentRepositoryProvider).savedCards();
+  Future<List<SavedCard>> build() {
+    ref.watch(sessionUserIdProvider);
+    return ref.read(paymentRepositoryProvider).savedCards();
+  }
 
   void append(SavedCard card) =>
       state = AsyncData([...state.value ?? const [], card]);
@@ -106,8 +109,8 @@ class AddCardController extends AsyncActionNotifier {
 }
 
 /*
- * PlaceOrderController - charge first, then create the order; the
- * cart is only cleared once both succeed.
+ * PlaceOrderController - one server call validates prices, charges and
+ * creates the order; the cart is only cleared once it succeeds.
  **/
 class PlaceOrderController extends AsyncActionNotifier {
   Order? _placed;
@@ -123,7 +126,6 @@ class PlaceOrderController extends AsyncActionNotifier {
       final address = ref.read(selectedAddressProvider);
       final method = ref.read(paymentMethodProvider);
       final cart = ref.read(cartProvider.notifier);
-      final payments = ref.read(paymentRepositoryProvider);
       final orders = ref.read(ordersRepositoryProvider);
       if (address == null) {
         throw const AppException('Please choose a delivery address.');
@@ -131,15 +133,15 @@ class PlaceOrderController extends AsyncActionNotifier {
       final cards = ref.read(savedCardsProvider).value ?? const [];
       final card = cards.where((c) => c.brand == method).lastOrNull;
 
-      await payments.charge(
-        method: method,
-        amountCents: totals.totalCents,
-        cardId: card?.id,
-      );
+      if (method.isCard && card == null) {
+        throw const AppException('Please add a card first.');
+      }
       _placed = await orders.placeOrder(
         items: items,
-        totalCents: totals.totalCents,
+        expectedTotalCents: totals.totalCents,
         address: address,
+        method: method,
+        cardId: card?.id,
       );
       cart.clear();
     });

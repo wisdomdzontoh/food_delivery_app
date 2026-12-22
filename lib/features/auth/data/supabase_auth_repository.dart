@@ -1,0 +1,138 @@
+/*
+ * supabase_auth_repository.dart - AuthRepository on Supabase Auth.
+ * Password reset uses the email OTP flow: Supabase emails a 6-digit
+ * code ({{ .Token }} in the "Reset Password" email template).
+ **/
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
+
+import 'package:food_delivery_app/core/backend/supabase_guard.dart';
+import 'package:food_delivery_app/core/backend/supabase_providers.dart';
+import 'package:food_delivery_app/core/storage/shared_preferences_provider.dart';
+import 'package:food_delivery_app/core/storage/storage_keys.dart';
+import 'package:food_delivery_app/features/auth/domain/auth_exception.dart';
+import 'package:food_delivery_app/features/auth/domain/auth_repository.dart';
+
+/*
+ * authRepositoryProvider - the app-wide AuthRepository.
+ **/
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => SupabaseAuthRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(sharedPreferencesProvider),
+  ),
+);
+
+/*
+ * SupabaseAuthRepository - sessions are persisted by supabase_flutter;
+ * "Remember me" decides whether we keep them at next launch.
+ **/
+class SupabaseAuthRepository implements AuthRepository {
+  const SupabaseAuthRepository(this._client, this._prefs);
+
+  final SupabaseClient _client;
+  final SharedPreferencesWithCache _prefs;
+
+  GoTrueClient get _auth => _client.auth;
+
+  @override
+  String? get currentUserId => _auth.currentUser?.id;
+
+  @override
+  Stream<String?> get userIdChanges =>
+      _auth.onAuthStateChange.map((state) => state.session?.user.id);
+
+  @override
+  Future<bool> restoreSession() async {
+    if (_auth.currentSession == null) return false;
+    if (_prefs.getBool(StorageKeys.rememberMe) ?? true) return true;
+    await signOut();
+    return false;
+  }
+
+  @override
+  Future<void> signInWithEmail({
+    required String email,
+    required String password,
+    required bool rememberMe,
+  }) {
+    return supabaseGuard(() async {
+      await _auth.signInWithPassword(email: email.trim(), password: password);
+      await _prefs.setBool(StorageKeys.rememberMe, rememberMe);
+    });
+  }
+
+  /*
+   * signUp - full_name goes in user metadata; the database trigger
+   * copies it into public.profiles.
+   **/
+  @override
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) {
+    return supabaseGuard(() async {
+      final response = await _auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {'full_name': name.trim()},
+      );
+      // "Confirm email" is on in the dashboard: no session yet.
+      if (response.session == null) {
+        throw AuthException(
+          'We sent a confirmation link to ${email.trim()}. '
+          'Open it, then log in.',
+        );
+      }
+      await _prefs.setBool(StorageKeys.rememberMe, true);
+    });
+  }
+
+  @override
+  Future<void> sendPasswordResetCode({required String email}) =>
+      supabaseGuard(() => _auth.resetPasswordForEmail(email.trim()));
+
+  @override
+  Future<void> verifyResetCode({required String email, required String code}) {
+    return supabaseGuard(
+      () => _auth.verifyOTP(
+        email: email.trim(),
+        token: code,
+        type: OtpType.recovery,
+      ),
+    );
+  }
+
+  /*
+   * resetPassword - uses the recovery session from verifyResetCode,
+   * then signs out so the user logs in with the new password.
+   **/
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return supabaseGuard(() async {
+      if (_auth.currentSession == null) {
+        throw const AuthException('Your code has expired. Please start again.');
+      }
+      await _auth.updateUser(UserAttributes(password: newPassword));
+      await _auth.signOut();
+    });
+  }
+
+  @override
+  Future<void> signOut() => supabaseGuard(() => _auth.signOut());
+
+  @override
+  Future<void> deleteAccount() {
+    return supabaseGuard(() async {
+      await _client.rpc<void>('delete_account');
+      // The server session is gone; clear the local one too.
+      await _auth.signOut(scope: SignOutScope.local);
+    });
+  }
+}

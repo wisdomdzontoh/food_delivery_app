@@ -19,6 +19,4 @@ abstract interface class ProfileRepository {
   Future<List<Address>> saveAddress(Address address);
 
   Future<List<Address>> deleteAddress(String id);
-
-  Future<void> signOut();
 }

@@ -12,6 +12,7 @@ import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/constants/app_assets.dart';
 import 'package:food_delivery_app/core/constants/app_durations.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
 import 'package:food_delivery_app/features/onboarding/data/prefs_onboarding_repository.dart';
 import 'package:food_delivery_app/features/onboarding/presentation/onboarding_precache.dart';
 import 'package:food_delivery_app/features/splash/presentation/widgets/splash_sunburst.dart';
@@ -73,13 +74,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   /*
-   * _continue - first launch goes to onboarding, later launches skip it.
-   * Replacement means Back can't return to the splash.
+   * _continue - first launch -> onboarding; signed in -> home;
+   * otherwise login. Replacement means Back can't return here.
    **/
-  void _continue() {
+  Future<void> _continue() async {
     final onboardingDone = ref.read(onboardingRepositoryProvider).isCompleted;
+    var signedIn = false;
+    if (onboardingDone) {
+      // Offline or a broken token must not trap the user on splash.
+      try {
+        signedIn = await ref.read(authRepositoryProvider).restoreSession();
+      } catch (_) {
+        signedIn = false;
+      }
+    }
+    if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(
-      onboardingDone ? AppRoutes.login : AppRoutes.onboarding,
+      !onboardingDone
+          ? AppRoutes.onboarding
+          : (signedIn ? AppRoutes.home : AppRoutes.login),
     );
   }
 

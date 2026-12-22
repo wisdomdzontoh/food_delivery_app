@@ -23,6 +23,7 @@ class ProfileHeader extends StatelessWidget {
       children: [
         AppNetworkImage(
           url: profile.avatarUrl,
+          fallbackIcon: Icons.person,
           width: AppSizes.avatarLg,
           height: AppSizes.avatarLg,
           borderRadius: BorderRadius.circular(AppSizes.avatarLg),

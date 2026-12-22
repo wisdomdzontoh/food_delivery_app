@@ -31,7 +31,11 @@ class FakeAuthRepository implements AuthRepository {
     this.signInError,
     this.signUpError,
     this.verifyError,
+    this.userId,
   });
+
+  // Signed-in user's id; null = signed out.
+  String? userId;
 
   final AuthException? signInError;
   final AuthException? signUpError;
@@ -47,6 +51,27 @@ class FakeAuthRepository implements AuthRepository {
     calls.add(call);
     lastEmail = email;
     return error == null ? Future.value() : Future.error(error);
+  }
+
+  @override
+  String? get currentUserId => userId;
+
+  @override
+  Stream<String?> get userIdChanges => const Stream.empty();
+
+  @override
+  Future<bool> restoreSession() async => userId != null;
+
+  @override
+  Future<void> signOut() async {
+    calls.add('signOut');
+    userId = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    calls.add('deleteAccount');
+    userId = null;
   }
 
   @override

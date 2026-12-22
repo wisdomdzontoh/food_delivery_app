@@ -1,23 +1,16 @@
 /*
  * demo_orders_repository.dart - in-memory OrdersRepository seeded
- * with the Figma's sample orders.
+ * with the Figma's sample orders (tests / offline UI work).
  **/
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:food_delivery_app/core/constants/app_durations.dart';
 import 'package:food_delivery_app/core/errors/app_exception.dart';
 import 'package:food_delivery_app/core/utils/image_urls.dart';
 import 'package:food_delivery_app/features/cart/domain/cart_item.dart';
+import 'package:food_delivery_app/features/checkout/domain/payment_method.dart';
 import 'package:food_delivery_app/features/orders/domain/order.dart';
 import 'package:food_delivery_app/features/orders/domain/orders_repository.dart';
 import 'package:food_delivery_app/features/profile/domain/address.dart';
-
-/*
- * ordersRepositoryProvider - swap for the API implementation.
- **/
-final ordersRepositoryProvider = Provider<OrdersRepository>(
-  (ref) => DemoOrdersRepository(),
-);
 
 /*
  * DemoOrdersRepository - newest orders first.
@@ -134,10 +127,18 @@ class DemoOrdersRepository implements OrdersRepository {
   }
 
   @override
+  Stream<List<Order>> watchOrders() => Stream.fromFuture(fetchOrders());
+
+  @override
+  Stream<Order> watchOrder(String id) => Stream.fromFuture(fetchOrder(id));
+
+  @override
   Future<Order> placeOrder({
     required List<CartItem> items,
-    required int totalCents,
+    required int expectedTotalCents,
     required Address address,
+    required PaymentMethodType method,
+    String? cardId,
   }) async {
     await Future<void>.delayed(writeDelay);
     if (items.isEmpty) throw const AppException('Your cart is empty.');
@@ -154,7 +155,7 @@ class DemoOrdersRepository implements OrdersRepository {
         for (final i in items)
           OrderLine(name: i.food.name, quantity: i.quantity),
       ],
-      totalCents: totalCents,
+      totalCents: expectedTotalCents,
       placedAt: DateTime.now(),
       status: OrderStatus.ongoing,
       courier: _courier,

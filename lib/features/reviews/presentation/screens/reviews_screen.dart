@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
+import 'package:food_delivery_app/core/errors/app_exception.dart';
 import 'package:food_delivery_app/core/theme/app_colors.dart';
 import 'package:food_delivery_app/core/theme/app_text_styles.dart';
+import 'package:food_delivery_app/core/widgets/app_snack_bar.dart';
+import 'package:food_delivery_app/core/widgets/async_value_view.dart';
 import 'package:food_delivery_app/core/widgets/empty_state.dart';
 import 'package:food_delivery_app/core/widgets/screen_top_bar.dart';
 import 'package:food_delivery_app/features/reviews/domain/review.dart';
@@ -43,19 +46,28 @@ class ReviewsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) ref.read(reviewsProvider.notifier).delete(r.id);
+    if (ok != true) return;
+    try {
+      await ref.read(reviewsProvider.notifier).delete(r.id);
+    } catch (error) {
+      if (context.mounted) {
+        AppSnackBar.show(context, AppException.messageFor(error));
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reviews = ref.watch(reviewsProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             const ScreenTopBar(title: 'My Reviews'),
             Expanded(
-              child: reviews.isEmpty
+              child: AsyncValueView<List<Review>>(
+                value: ref.watch(reviewsProvider),
+                onRetry: () => ref.invalidate(reviewsProvider),
+                data: (reviews) => reviews.isEmpty
                   ? EmptyState(
                       icon: Icons.rate_review_outlined,
                       title: 'No reviews yet',
@@ -81,6 +93,7 @@ class ReviewsScreen extends ConsumerWidget {
                           ),
                       ],
                     ),
+              ),
             ),
           ],
         ),

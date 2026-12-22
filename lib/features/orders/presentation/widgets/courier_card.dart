@@ -15,8 +15,9 @@ import 'package:food_delivery_app/features/orders/domain/order.dart';
  * CourierCard - pushes the call / chat screens with the Courier.
  **/
 class CourierCard extends StatelessWidget {
-  const CourierCard({super.key, required this.courier});
+  const CourierCard({super.key, required this.orderId, required this.courier});
 
+  final String orderId;
   final Courier courier;
 
   @override
@@ -57,7 +58,10 @@ class CourierCard extends StatelessWidget {
         const SizedBox(width: AppSizes.sm),
         OutlinedButton(
           onPressed: () =>
-              navigator.pushNamed(AppRoutes.courierChat, arguments: courier),
+              navigator.pushNamed(
+                AppRoutes.courierChat,
+                arguments: (orderId: orderId, courier: courier),
+              ),
           style: OutlinedButton.styleFrom(
             shape: const CircleBorder(),
             side: const BorderSide(color: AppColors.primary),

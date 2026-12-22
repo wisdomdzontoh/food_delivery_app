@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:food_delivery_app/app/app.dart';
 import 'package:food_delivery_app/core/constants/app_durations.dart';
+import 'package:food_delivery_app/features/auth/data/supabase_auth_repository.dart';
 import 'package:food_delivery_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:food_delivery_app/features/onboarding/data/prefs_onboarding_repository.dart';
 import 'package:food_delivery_app/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -26,6 +27,7 @@ Future<void> _pumpApp(WidgetTester tester, {required bool onboarded}) {
         onboardingRepositoryProvider.overrideWithValue(
           FakeOnboardingRepository(completed: onboarded),
         ),
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
       ],
       child: const FoodApp(),
     ),
