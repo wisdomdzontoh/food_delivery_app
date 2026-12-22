@@ -17,10 +17,10 @@ import 'package:food_delivery_app/features/auth/presentation/widgets/auth_scaffo
 
 /*
  * ResetPasswordArgs - route arguments: whose password, and the code
- * that proves the user may change it.
+ * that proved it (empty when the user came from the email link).
  **/
 class ResetPasswordArgs {
-  const ResetPasswordArgs({required this.email, required this.code});
+  const ResetPasswordArgs({required this.email, this.code = ''});
 
   final String email;
   final String code;
@@ -74,11 +74,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             );
     if (!success || !mounted) return;
 
+    // Fresh Log In with nothing under it: the email link may have
+    // opened this screen on top of any other screen.
     final navigator = Navigator.of(context);
     AppSnackBar.show(context, 'Password updated. Please log in.');
-    navigator.popUntil(
-      (route) => route.settings.name == AppRoutes.login || route.isFirst,
-    );
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
   }
 
   /*

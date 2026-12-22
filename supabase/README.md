@@ -12,13 +12,11 @@ Everything the app needs is in two SQL files:
 1. **Create a project** at supabase.com (free tier is fine). Pick the region closest to your users.
 2. **Run the SQL.** Open SQL Editor → New query, paste `migrations/20261222000000_init.sql`, then Run. Do the same with `seed.sql`.
    With the Supabase CLI you can run `supabase link` + `supabase db push` instead, then run the seed.
-3. **Auth → Email templates → Reset Password:** the app expects a 6-digit code, not a link. Replace the body with something like:
-   ```html
-   <h2>Reset your password</h2>
-   <p>Your code is <strong>{{ .Token }}</strong>. It expires in 1 hour.</p>
-   ```
+3. **Auth → URL Configuration → Redirect URLs:** add `com.wisdomdzontoh.foodapp://reset-password`.
+   The default reset email's link opens the app on Reset Password. This works on the free plan, with no template change.
+   The link must be opened on the same phone that asked for it (PKCE).
+   *Optional, needs custom SMTP:* to use the 6-digit code screen instead, make the Reset Password template send `{{ .Token }}` and add `"PASSWORD_RESET_WITH_CODE": true` to `env/supabase.json`.
 4. **Auth → Providers → Email:**
-   * Keep *Email OTP Length* at **6**.
    * *Confirm email* ON (production): after sign-up the app asks the user to open the link, then log in.
      OFF (quick testing): sign-up logs straight in.
 5. **Keys:** Project Settings → API. Copy `env/supabase.example.json` to `env/supabase.json` (git-ignored) and fill in:

@@ -1,11 +1,13 @@
 /*
  * forgot_password_screen.dart - step 1 of password reset: ask for the
- * account email and send a code (Figma "Forgot Password").
+ * account email and send a reset link, or a code when
+ * SupabaseConfig.passwordResetWithCode (Figma "Forgot Password").
  **/
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/app/router/app_routes.dart';
+import 'package:food_delivery_app/core/backend/supabase_config.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
 import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/utils/validators.dart';
@@ -29,6 +31,8 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
  * _ForgotPasswordScreenState - owns the form key and email controller.
  **/
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  static const bool _withCode = SupabaseConfig.passwordResetWithCode;
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
 
@@ -42,8 +46,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   /*
-   * _submit - send the code, then open Verification with the email
-   * passed as the route argument.
+   * _submit - code mode: open Verification with the email. Link mode:
+   * tell the user to check their inbox, then return to Log In; the
+   * link reopens the app on Reset Password.
    **/
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -53,7 +58,27 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final success =
         await ref.read(sendResetCodeControllerProvider.notifier).send(email);
     if (!success || !mounted) return;
-    Navigator.of(context).pushNamed(AppRoutes.verification, arguments: email);
+    if (_withCode) {
+      Navigator.of(context).pushNamed(AppRoutes.verification, arguments: email);
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Check your email'),
+        content: Text(
+          'We sent a reset link to $email. Open it on this phone to '
+          'choose a new password.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) Navigator.of(context).maybePop();
   }
 
   /*
@@ -66,7 +91,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return AuthScaffold(
       title: 'Forgot Password',
-      subtitle: "Enter your email and we'll send you a code",
+      subtitle: _withCode
+          ? "Enter your email and we'll send you a code"
+          : "Enter your email and we'll send you a reset link",
       showBackButton: true,
       child: Form(
         key: _formKey,
@@ -86,7 +113,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             const SizedBox(height: AppSizes.xl),
             PrimaryButton(
-              label: 'Send code',
+              label: _withCode ? 'Send code' : 'Send link',
               isLoading: isLoading,
               onPressed: _submit,
             ),

@@ -67,8 +67,8 @@ const List<Faq> faqContent = [
   Faq(
     topic: FaqTopic.account,
     question: 'I forgot my password',
-    answer: 'On the login screen tap Forgot Password. We will send a '
-        '6-digit code to your email so you can choose a new password.',
+    answer: 'On the login screen tap Forgot Password. We will email you '
+        'a link - open it on this phone to choose a new password.',
   ),
   Faq(
     topic: FaqTopic.account,

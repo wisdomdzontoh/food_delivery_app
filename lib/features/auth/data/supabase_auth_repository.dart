@@ -1,12 +1,14 @@
 /*
  * supabase_auth_repository.dart - AuthRepository on Supabase Auth.
- * Password reset uses the email OTP flow: Supabase emails a 6-digit
- * code ({{ .Token }} in the "Reset Password" email template).
+ * Password reset: Supabase's default email link opens the app (see
+ * SupabaseConfig.passwordResetRedirect); with custom SMTP the email
+ * can carry a 6-digit code instead ({{ .Token }}).
  **/
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
 
+import 'package:food_delivery_app/core/backend/supabase_config.dart';
 import 'package:food_delivery_app/core/backend/supabase_guard.dart';
 import 'package:food_delivery_app/core/backend/supabase_providers.dart';
 import 'package:food_delivery_app/core/storage/shared_preferences_provider.dart';
@@ -91,8 +93,21 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> sendPasswordResetCode({required String email}) =>
-      supabaseGuard(() => _auth.resetPasswordForEmail(email.trim()));
+  Stream<void> get passwordRecoveries => _auth.onAuthStateChange
+      .where((s) => s.event == AuthChangeEvent.passwordRecovery)
+      .map((_) {});
+
+  /*
+   * sendPasswordResetCode - PKCE link: it must be opened on this phone
+   * (the app holds the matching secret).
+   **/
+  @override
+  Future<void> sendPasswordResetCode({required String email}) => supabaseGuard(
+    () => _auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: SupabaseConfig.passwordResetRedirect,
+    ),
+  );
 
   @override
   Future<void> verifyResetCode({required String email, required String code}) {
@@ -117,7 +132,9 @@ class SupabaseAuthRepository implements AuthRepository {
   }) {
     return supabaseGuard(() async {
       if (_auth.currentSession == null) {
-        throw const AuthException('Your code has expired. Please start again.');
+        throw const AuthException(
+          'Your reset link has expired. Please request a new one.',
+        );
       }
       await _auth.updateUser(UserAttributes(password: newPassword));
       await _auth.signOut();

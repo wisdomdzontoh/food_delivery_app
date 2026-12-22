@@ -3,7 +3,6 @@
  * Decoding a photo takes a few frames; doing it during the splash
  * means pages never pop in blank.
  **/
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/features/onboarding/data/onboarding_content.dart';

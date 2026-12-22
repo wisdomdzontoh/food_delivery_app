@@ -13,4 +13,18 @@ abstract final class SupabaseConfig {
   static const String anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
   static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
+
+  /*
+   * Password reset: free projects can't edit email templates without
+   * custom SMTP, so the default email (a link) is used. The link opens
+   * the app via this URL (add it under Auth > URL Configuration >
+   * Redirect URLs). Once custom SMTP is set up and the template sends
+   * {{ .Token }}, add "PASSWORD_RESET_WITH_CODE": true to the env file
+   * to use the 6-digit code screen instead.
+   **/
+  static const String passwordResetRedirect =
+      'com.wisdomdzontoh.foodapp://reset-password';
+  static const bool passwordResetWithCode = bool.fromEnvironment(
+    'PASSWORD_RESET_WITH_CODE',
+  );
 }

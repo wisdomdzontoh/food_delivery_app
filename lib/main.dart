@@ -38,7 +38,8 @@ Future<void> main() async {
     ),
     Supabase.initialize(
       url: SupabaseConfig.url,
-      anonKey: SupabaseConfig.anonKey,
+      // The anon key and the newer publishable key are both public keys.
+      publishableKey: SupabaseConfig.anonKey,
     ),
   ).wait;
 

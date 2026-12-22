@@ -60,6 +60,9 @@ class FakeAuthRepository implements AuthRepository {
   Stream<String?> get userIdChanges => const Stream.empty();
 
   @override
+  Stream<void> get passwordRecoveries => const Stream.empty();
+
+  @override
   Future<bool> restoreSession() async => userId != null;
 
   @override

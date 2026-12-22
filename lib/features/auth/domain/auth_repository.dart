@@ -27,6 +27,12 @@ abstract interface class AuthRepository {
   Future<void> signOut();
 
   /*
+   * passwordRecoveries - fires when a reset link from the email opened
+   * the app (a short recovery session is now active).
+   **/
+  Stream<void> get passwordRecoveries;
+
+  /*
    * deleteAccount - permanently removes the account and its data.
    **/
   Future<void> deleteAccount();
@@ -52,7 +58,8 @@ abstract interface class AuthRepository {
   });
 
   /*
-   * sendPasswordResetCode - email a 6-digit one-time code to [email].
+   * sendPasswordResetCode - email a reset link (or a 6-digit code when
+ * SupabaseConfig.passwordResetWithCode) to [email].
    **/
   Future<void> sendPasswordResetCode({required String email});
 
@@ -63,7 +70,8 @@ abstract interface class AuthRepository {
   Future<void> verifyResetCode({required String email, required String code});
 
   /*
-   * resetPassword - set [newPassword] using a verified [code].
+   * resetPassword - set [newPassword] for the recovery session started
+ * by the link or by verifyResetCode ([code] may be empty).
    **/
   Future<void> resetPassword({
     required String email,
