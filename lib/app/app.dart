@@ -1,11 +1,11 @@
 /*
  * app.dart - the root widget of the application.
- * Applies the app theme and shows the first screen.
- * Routing will be added here in a later lesson.
+ * Applies the app theme and hands navigation to AppRouter.
  **/
 import 'package:material_ui/material_ui.dart';
 
-import 'package:food_delivery_app/app/dev/theme_preview_screen.dart';
+import 'package:food_delivery_app/app/router/app_router.dart';
+import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/theme/app_theme.dart';
 
 /*
@@ -15,7 +15,8 @@ class FoodApp extends StatelessWidget {
   const FoodApp({super.key});
 
   /*
-   * build - configures MaterialApp with our design-system theme.
+   * build - initialRoute is the first route pushed; onGenerateRoute
+   * builds every named route (see AppRouter).
    **/
   @override
   Widget build(BuildContext context) {
@@ -23,7 +24,8 @@ class FoodApp extends StatelessWidget {
       title: 'Food Delivery',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const ThemePreviewScreen(),
+      initialRoute: AppRoutes.splash,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }

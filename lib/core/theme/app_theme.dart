@@ -25,11 +25,17 @@ abstract final class AppTheme {
       onPrimary: AppColors.white,
       surface: AppColors.white,
       onSurface: AppColors.textPrimary,
+      error: AppColors.error,
     ),
     textTheme: _textTheme,
     elevatedButtonTheme: _elevatedButtonTheme,
     textButtonTheme: _textButtonTheme,
     inputDecorationTheme: _inputDecorationTheme,
+    checkboxTheme: _checkboxTheme,
+    snackBarTheme: _snackBarTheme,
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: AppColors.primary,
+    ),
   );
 
   /*
@@ -37,6 +43,7 @@ abstract final class AppTheme {
    **/
   static const TextTheme _textTheme = TextTheme(
     headlineLarge: AppTextStyles.displayTitle,
+    headlineMedium: AppTextStyles.headline,
     titleLarge: AppTextStyles.sectionTitle,
     bodyLarge: AppTextStyles.body,
     bodyMedium: AppTextStyles.bodySmall,
@@ -47,12 +54,15 @@ abstract final class AppTheme {
 
   /*
    * _elevatedButtonTheme - full-width orange primary button from Figma.
+   * The disabled colours keep the button orange while it shows a spinner.
    **/
   static final ElevatedButtonThemeData _elevatedButtonTheme =
       ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.white,
+      disabledBackgroundColor: AppColors.primary,
+      disabledForegroundColor: AppColors.white,
       elevation: 0,
       minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
       textStyle: AppTextStyles.button,
@@ -73,21 +83,61 @@ abstract final class AppTheme {
   );
 
   /*
-   * _inputDecorationTheme - filled, borderless fields with rounded corners.
+   * _inputDecorationTheme - filled, borderless fields with rounded corners;
+   * orange outline on focus, red outline on validation error.
    **/
   static final InputDecorationThemeData _inputDecorationTheme =
       InputDecorationThemeData(
     filled: true,
     fillColor: AppColors.inputFill,
     hintStyle: AppTextStyles.hint,
-    constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
+    errorStyle: AppTextStyles.error,
+    errorMaxLines: 2,
+    // Padding (not a min height) sets the 62 px field, so error text
+    // can appear below without squashing the field.
     contentPadding: const EdgeInsets.symmetric(
-      horizontal: AppSizes.md,
-      vertical: AppSizes.md,
+      horizontal: AppSizes.inputPaddingH,
+      vertical: AppSizes.inputPaddingV,
     ),
     border: _fieldBorder(AppColors.inputFill),
     enabledBorder: _fieldBorder(AppColors.inputFill),
     focusedBorder: _fieldBorder(AppColors.primary),
+    errorBorder: _fieldBorder(AppColors.error),
+    focusedErrorBorder: _fieldBorder(AppColors.error),
+  );
+
+  /*
+   * _checkboxTheme - 20 px rounded box with a light border (Figma).
+   **/
+  static final CheckboxThemeData _checkboxTheme = CheckboxThemeData(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.radiusXs),
+    ),
+    side: const BorderSide(
+      color: AppColors.border,
+      width: AppSizes.checkboxBorder,
+    ),
+    // WidgetStateProperty: a value that depends on state (selected, ...)
+    fillColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? AppColors.primary
+          : AppColors.white,
+    ),
+    checkColor: const WidgetStatePropertyAll(AppColors.white),
+  );
+
+  /*
+   * _snackBarTheme - floating dark toast for errors and notices.
+   **/
+  static final SnackBarThemeData _snackBarTheme = SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: AppColors.dark,
+    contentTextStyle: AppTextStyles.bodySmall.copyWith(
+      color: AppColors.white,
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+    ),
   );
 
   /*

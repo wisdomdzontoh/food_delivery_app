@@ -1,16 +1,35 @@
 /*
  * main.dart - entry point of the Food Delivery app.
- * Kept deliberately tiny: it only boots Flutter and
- * hands control to the root FoodApp widget.
+ * Opens the async services the app needs, then starts the UI.
  **/
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:food_delivery_app/app/app.dart';
+import 'package:food_delivery_app/core/storage/shared_preferences_provider.dart';
+import 'package:food_delivery_app/core/storage/storage_keys.dart';
 
 /*
- * main - the first function Dart executes on app launch.
- * runApp() inflates FoodApp and attaches it to the screen.
+ * main - async so we can await storage before the first frame.
+ * ensureInitialized() is required before using plugins pre-runApp.
+ * ProviderScope stores every Riverpod provider's state for the app.
  **/
-void main() {
-  runApp(const FoodApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final preferences = await SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(
+      allowList: StorageKeys.all,
+    ),
+  );
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+      ],
+      child: const FoodApp(),
+    ),
+  );
 }
