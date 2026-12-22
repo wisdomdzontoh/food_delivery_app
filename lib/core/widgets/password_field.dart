@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/core/constants/app_assets.dart';
-import 'package:food_delivery_app/core/theme/app_colors.dart';
 import 'package:food_delivery_app/core/utils/validators.dart';
 import 'package:food_delivery_app/core/widgets/app_text_field.dart';
 
@@ -21,6 +20,7 @@ class PasswordField extends StatefulWidget {
     this.label = 'Password',
     this.validator = Validators.password,
     this.textInputAction = TextInputAction.done,
+    this.autofillHints = const [AutofillHints.password],
     this.enabled = true,
     this.onFieldSubmitted,
   });
@@ -29,6 +29,10 @@ class PasswordField extends StatefulWidget {
   final String label;
   final FormFieldValidator<String>? validator;
   final TextInputAction textInputAction;
+
+  // Use AutofillHints.newPassword on sign-up/reset so the OS can
+  // suggest a strong password.
+  final Iterable<String> autofillHints;
   final bool enabled;
   final ValueChanged<String>? onFieldSubmitted;
 
@@ -43,8 +47,8 @@ class _PasswordFieldState extends State<PasswordField> {
   bool _obscured = true;
 
   /*
-   * build - Figma's eye icon while hidden; a crossed-out eye once shown
-   * (the design has no asset for that state).
+   * build - the icon shows what a tap will do: eye = show the text,
+   * eye-off = hide it again (both icons from Figma).
    **/
   @override
   Widget build(BuildContext context) {
@@ -57,17 +61,14 @@ class _PasswordFieldState extends State<PasswordField> {
       enabled: widget.enabled,
       keyboardType: TextInputType.visiblePassword,
       textInputAction: widget.textInputAction,
-      autofillHints: const [AutofillHints.password],
+      autofillHints: widget.autofillHints,
       onFieldSubmitted: widget.onFieldSubmitted,
       suffix: IconButton(
         tooltip: _obscured ? 'Show password' : 'Hide password',
         onPressed: () => setState(() => _obscured = !_obscured),
-        icon: _obscured
-            ? SvgPicture.asset(AppAssets.iconEye)
-            : const Icon(
-                Icons.visibility_off_outlined,
-                color: AppColors.iconMuted,
-              ),
+        icon: SvgPicture.asset(
+          _obscured ? AppAssets.iconEye : AppAssets.iconEyeOff,
+        ),
       ),
     );
   }

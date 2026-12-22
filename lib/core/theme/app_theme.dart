@@ -53,15 +53,15 @@ abstract final class AppTheme {
   );
 
   /*
-   * _elevatedButtonTheme - full-width orange primary button from Figma.
-   * The disabled colours keep the button orange while it shows a spinner.
+   * _elevatedButtonTheme - full-width orange primary button from Figma;
+   * faded orange when disabled (e.g. VERIFY before the code is full).
    **/
   static final ElevatedButtonThemeData _elevatedButtonTheme =
       ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.white,
-      disabledBackgroundColor: AppColors.primary,
+      disabledBackgroundColor: AppColors.primaryDisabled,
       disabledForegroundColor: AppColors.white,
       elevation: 0,
       minimumSize: const Size.fromHeight(AppSizes.buttonHeight),

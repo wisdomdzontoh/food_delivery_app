@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used to find restaurants near you and to deliver your order.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Food Delivery App</string>
 	<key>CFBundleExecutable</key>

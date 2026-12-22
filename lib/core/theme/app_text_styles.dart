@@ -29,6 +29,46 @@ abstract final class AppTextStyles {
     color: AppColors.textHeading,
   );
 
+  // 17 Regular - top bar titles ("Details", "Search")
+  static const TextStyle appBarTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+  );
+
+  // 15 Bold - names on food cards ("Burger Bistro")
+  static const TextStyle cardTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textHeading,
+  );
+
+  // 16 Bold - prices and ratings ("$40", "4.7")
+  static const TextStyle price = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  // 28 Regular - big totals ("$96")
+  static const TextStyle priceLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+  );
+
+  // 14 Regular - meta values next to icons ("Free", "20 min")
+  static const TextStyle meta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+  );
+
   // 20 Regular - section titles ("All Categories")
   static const TextStyle sectionTitle = TextStyle(
     fontFamily: fontFamily,
@@ -68,6 +108,14 @@ abstract final class AppTextStyles {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.primary,
+  );
+
+  // 16 Bold - one digit inside a verification code box
+  static const TextStyle otpDigit = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textHeading,
   );
 
   // 14 Bold - button labels

@@ -23,22 +23,60 @@ class FakeOnboardingRepository implements OnboardingRepository {
 }
 
 /*
- * FakeAuthRepository - succeeds instantly, or throws [error] if set.
- * Records the last email it was called with.
+ * FakeAuthRepository - succeeds instantly unless the matching *Error
+ * is set. [calls] records method names in order, for assertions.
  **/
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.error});
+  FakeAuthRepository({
+    this.signInError,
+    this.signUpError,
+    this.verifyError,
+  });
 
-  final AuthException? error;
+  final AuthException? signInError;
+  final AuthException? signUpError;
+  final AuthException? verifyError;
+
+  final List<String> calls = [];
   String? lastEmail;
+
+  /*
+   * _record - remember a call, then fail if [error] is set.
+   **/
+  Future<void> _record(String call, String email, AuthException? error) {
+    calls.add(call);
+    lastEmail = email;
+    return error == null ? Future.value() : Future.error(error);
+  }
 
   @override
   Future<void> signInWithEmail({
     required String email,
     required String password,
     required bool rememberMe,
-  }) async {
-    lastEmail = email;
-    if (error != null) throw error!;
-  }
+  }) => _record('signIn', email, signInError);
+
+  @override
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) => _record('signUp', email, signUpError);
+
+  @override
+  Future<void> sendPasswordResetCode({required String email}) =>
+      _record('sendCode', email, null);
+
+  @override
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) => _record('verify', email, verifyError);
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) => _record('reset', email, null);
 }

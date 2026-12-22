@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Map Pin">
+<circle id="Ellipse 1294" opacity="0.2" cx="16" cy="16" r="16" fill="white"/>
+<g id="map-pin">
+<path id="Vector" d="M21.6783 14.7382C21.6783 19.1545 16.0003 22.9398 16.0003 22.9398C16.0003 22.9398 10.3223 19.1545 10.3223 14.7382C10.3223 13.2323 10.9205 11.7881 11.9854 10.7233C13.0502 9.65844 14.4944 9.06022 16.0003 9.06022C17.5062 9.06022 18.9505 9.65844 20.0153 10.7233C21.0801 11.7881 21.6783 13.2323 21.6783 14.7382Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M17.8928 14.7382C17.8928 15.7835 17.0454 16.6309 16.0001 16.6309C14.9549 16.6309 14.1075 15.7835 14.1075 14.7382C14.1075 13.6929 14.9549 12.8456 16.0001 12.8456C17.0454 12.8456 17.8928 13.6929 17.8928 14.7382Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</g>
+</svg>

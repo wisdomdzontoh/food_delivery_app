@@ -18,13 +18,22 @@ final authRepositoryProvider = Provider<AuthRepository>(
 );
 
 /*
- * DemoAuthRepository - accepts any valid credentials, except the
- * password [rejectedPassword], which simulates a failed login.
+ * DemoAuthRepository - accepts every valid request, except these
+ * values, which let you try the error paths by hand:
+ * password [rejectedPassword], email [takenEmail], code [rejectedCode].
  **/
 class DemoAuthRepository implements AuthRepository {
   const DemoAuthRepository();
 
   static const String rejectedPassword = 'wrongpassword';
+  static const String takenEmail = 'taken@example.com';
+  static const String rejectedCode = '0000';
+
+  /*
+   * _network - stands in for a request's round trip.
+   **/
+  Future<void> _network() =>
+      Future<void>.delayed(AppDurations.demoNetworkDelay);
 
   @override
   Future<void> signInWithEmail({
@@ -32,9 +41,42 @@ class DemoAuthRepository implements AuthRepository {
     required String password,
     required bool rememberMe,
   }) async {
-    await Future<void>.delayed(AppDurations.demoNetworkDelay);
+    await _network();
     if (password == rejectedPassword) {
       throw const AuthException('Incorrect email or password');
     }
   }
+
+  @override
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    await _network();
+    if (email.toLowerCase() == takenEmail) {
+      throw const AuthException('An account with this email already exists');
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetCode({required String email}) => _network();
+
+  @override
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    await _network();
+    if (code == rejectedCode) {
+      throw const AuthException('That code is incorrect or has expired');
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) => _network();
 }

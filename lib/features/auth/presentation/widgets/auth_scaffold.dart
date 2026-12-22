@@ -1,6 +1,7 @@
 /*
- * auth_scaffold.dart - shared layout of Log In, Sign Up, Forgot Password
- * and Verification: dark header with title, white rounded sheet below.
+ * auth_scaffold.dart - shared layout of Log In, Sign Up, Forgot Password,
+ * Verification and Reset Password: dark header with title, optional
+ * back button, white rounded sheet below.
  **/
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,10 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
 import 'package:food_delivery_app/core/theme/app_colors.dart';
 import 'package:food_delivery_app/core/theme/app_text_styles.dart';
+import 'package:food_delivery_app/core/widgets/app_back_button.dart';
 import 'package:food_delivery_app/features/auth/presentation/widgets/auth_header_pattern.dart';
 
 /*
  * AuthScaffold - [child] is the form placed inside the white sheet.
+ * [subtitleEmphasis] is an optional bold line under the subtitle.
  **/
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
@@ -19,10 +22,14 @@ class AuthScaffold extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.child,
+    this.subtitleEmphasis,
+    this.showBackButton = false,
   });
 
   final String title;
   final String subtitle;
+  final String? subtitleEmphasis;
+  final bool showBackButton;
   final Widget child;
 
   /*
@@ -42,7 +49,12 @@ class AuthScaffold extends StatelessWidget {
         body: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
-              child: _AuthHeader(title: title, subtitle: subtitle),
+              child: _AuthHeader(
+                title: title,
+                subtitle: subtitle,
+                subtitleEmphasis: subtitleEmphasis,
+                showBackButton: showBackButton,
+              ),
             ),
             SliverFillRemaining(
               hasScrollBody: false,
@@ -72,21 +84,32 @@ class AuthScaffold extends StatelessWidget {
 }
 
 /*
- * _AuthHeader - pattern behind a centred title and subtitle. The height
+ * _AuthHeader - pattern behind a centred title block. The height
  * includes the status bar, so content is centred below it.
  **/
 class _AuthHeader extends StatelessWidget {
-  const _AuthHeader({required this.title, required this.subtitle});
+  const _AuthHeader({
+    required this.title,
+    required this.subtitle,
+    required this.subtitleEmphasis,
+    required this.showBackButton,
+  });
 
   final String title;
   final String subtitle;
+  final String? subtitleEmphasis;
+  final bool showBackButton;
 
   /*
    * build - Semantics(header: true) lets screen readers jump to titles.
+   * The back button sits top-left, just under the status bar (Figma).
    **/
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
+    final subtitleStyle = AppTextStyles.body.copyWith(
+      color: AppColors.textOnDark,
+    );
 
     return SizedBox(
       height: AppSizes.authHeaderHeight,
@@ -117,14 +140,28 @@ class _AuthHeader extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.textOnDark,
-                    ),
+                    style: subtitleStyle,
                   ),
+                  if (subtitleEmphasis case final emphasis?)
+                    Text(
+                      emphasis,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: subtitleStyle.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
+          if (showBackButton)
+            Positioned(
+              top: topInset + AppSizes.xs,
+              left: AppSizes.screenPadding - AppSizes.xs,
+              child: const AppBackButton(),
+            ),
         ],
       ),
     );

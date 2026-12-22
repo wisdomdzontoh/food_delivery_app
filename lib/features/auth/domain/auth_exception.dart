@@ -1,17 +1,13 @@
 /*
- * auth_exception.dart - the one error type auth code throws.
+ * auth_exception.dart - errors raised by authentication.
  * Repositories translate backend/network errors into this, so the UI
  * only ever handles a user-presentable message.
  **/
+import 'package:food_delivery_app/core/errors/app_exception.dart';
 
 /*
- * AuthException - carries a message safe to show to the user.
+ * AuthException - an AppException specific to auth flows.
  **/
-class AuthException implements Exception {
-  const AuthException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => 'AuthException: $message';
+class AuthException extends AppException {
+  const AuthException(super.message);
 }

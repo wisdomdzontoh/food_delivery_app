@@ -10,8 +10,9 @@ import 'package:food_delivery_app/core/theme/app_colors.dart';
 
 /*
  * PrimaryButton - themed ElevatedButton.
- * While [isLoading] it shows a spinner and ignores taps, which stops
- * double submissions. A null onPressed also disables it.
+ * While [isLoading] it shows a spinner and ignores taps (stops double
+ * submissions) but keeps its enabled colour. A null onPressed
+ * disables it visibly (faded).
  **/
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -33,17 +34,20 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: isLoading ? '$label, loading' : null,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        child: isLoading
-            ? const SizedBox.square(
-                dimension: AppSizes.progressSize,
-                child: CircularProgressIndicator(
-                  strokeWidth: AppSizes.progressStroke,
-                  color: AppColors.white,
-                ),
-              )
-            : Text(label.toUpperCase()),
+      child: IgnorePointer(
+        ignoring: isLoading,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          child: isLoading
+              ? const SizedBox.square(
+                  dimension: AppSizes.progressSize,
+                  child: CircularProgressIndicator(
+                    strokeWidth: AppSizes.progressStroke,
+                    color: AppColors.white,
+                  ),
+                )
+              : Text(label.toUpperCase()),
+        ),
       ),
     );
   }

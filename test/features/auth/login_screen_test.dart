@@ -1,36 +1,16 @@
 /*
  * login_screen_test.dart - behaviour tests for LoginScreen:
- * validation, a successful sign in, and a rejected sign in.
+ * validation, a successful sign in, a rejected sign in, and links.
  **/
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:food_delivery_app/app/router/app_router.dart';
-import 'package:food_delivery_app/core/theme/app_theme.dart';
-import 'package:food_delivery_app/features/auth/data/demo_auth_repository.dart';
+import 'package:food_delivery_app/core/widgets/app_back_button.dart';
 import 'package:food_delivery_app/features/auth/domain/auth_exception.dart';
 import 'package:food_delivery_app/features/auth/presentation/screens/login_screen.dart';
 
 import '../../helpers/fakes.dart';
-import '../../helpers/test_view.dart';
-
-/*
- * _pumpLogin - mounts LoginScreen with a fake auth repository.
- **/
-Future<void> _pumpLogin(WidgetTester tester, FakeAuthRepository auth) {
-  usePhoneSize(tester);
-  return tester.pumpWidget(
-    ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(auth)],
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: const LoginScreen(),
-        onGenerateRoute: AppRouter.onGenerateRoute,
-      ),
-    ),
-  );
-}
+import '../../helpers/pump_screen.dart';
 
 /*
  * _fillAndSubmit - types credentials and taps LOG IN.
@@ -54,19 +34,19 @@ Future<void> _fillAndSubmit(
 void main() {
   testWidgets('empty submit shows validation errors', (tester) async {
     final auth = FakeAuthRepository();
-    await _pumpLogin(tester, auth);
+    await pumpScreen(tester, const LoginScreen(), auth: auth);
 
     await tester.tap(find.text('LOG IN'));
     await tester.pumpAndSettle();
 
     expect(find.text('Please enter your email'), findsOneWidget);
     expect(find.text('Please enter your password'), findsOneWidget);
-    expect(auth.lastEmail, isNull);
+    expect(auth.calls, isEmpty);
   });
 
   testWidgets('valid credentials sign in and move on', (tester) async {
     final auth = FakeAuthRepository();
-    await _pumpLogin(tester, auth);
+    await pumpScreen(tester, const LoginScreen(), auth: auth);
 
     await _fillAndSubmit(
       tester,
@@ -76,14 +56,14 @@ void main() {
 
     expect(auth.lastEmail, 'user@example.com');
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.text('Coming soon: /location-access'), findsOneWidget);
+    expect(find.text('ACCESS LOCATION'), findsOneWidget);
   });
 
   testWidgets('rejected credentials show the error', (tester) async {
     final auth = FakeAuthRepository(
-      error: const AuthException('Incorrect email or password'),
+      signInError: const AuthException('Incorrect email or password'),
     );
-    await _pumpLogin(tester, auth);
+    await pumpScreen(tester, const LoginScreen(), auth: auth);
 
     await _fillAndSubmit(
       tester,
@@ -93,5 +73,19 @@ void main() {
 
     expect(find.text('Incorrect email or password'), findsOneWidget);
     expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('links open Sign Up and Forgot Password', (tester) async {
+    await pumpScreen(tester, const LoginScreen());
+
+    await tester.tap(find.text('SIGN UP'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please sign up to get started'), findsOneWidget);
+
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot Password'));
+    await tester.pumpAndSettle();
+    expect(find.text('SEND CODE'), findsOneWidget);
   });
 }

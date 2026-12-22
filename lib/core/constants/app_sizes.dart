@@ -27,6 +27,8 @@ abstract final class AppSizes {
   static const double iconButton = 45;
   static const double minTapTarget = 48; // accessibility minimum
   static const double socialButton = 62;
+  static const double otpBox = 62;
+  static const double otpBoxBorder = 1.5;
   static const double checkbox = 20;
   static const double checkboxBorder = 2;
   static const double logoWidth = 121;
@@ -45,6 +47,24 @@ abstract final class AppSizes {
 
   // Auth screens: height of the dark header above the white sheet
   static const double authHeaderHeight = 233;
+
+  // Cards and lists
+  static const double restaurantImageHeight = 137;
+  static const double foodCardWidth = 153;
+  static const double foodCardImageHeight = 84;
+  static const double categoryPillHeight = 60;
+  static const double categoryPillIcon = 44;
+  static const double addButton = 30;
+  static const double avatarSm = 40;
+  static const double avatarMd = 54;
+  static const double avatarLg = 100;
+  static const double avatarXl = 130;
+  static const double thumbnail = 63;
+  static const double listIcon = 40;
+  static const double bottomPanelRadius = 24;
+  static const double detailHeaderHeight = 321;
+  static const double sizeOption = 48;
+  static const double ingredientIcon = 50;
 
   // Corner radii
   static const double radiusXs = 5;

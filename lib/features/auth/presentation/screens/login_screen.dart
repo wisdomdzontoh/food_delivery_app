@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:food_delivery_app/app/router/app_routes.dart';
 import 'package:food_delivery_app/core/constants/app_sizes.dart';
+import 'package:food_delivery_app/core/state/async_error_listener.dart';
 import 'package:food_delivery_app/core/theme/app_text_styles.dart';
 import 'package:food_delivery_app/core/utils/validators.dart';
 import 'package:food_delivery_app/core/widgets/app_snack_bar.dart';
@@ -13,7 +14,6 @@ import 'package:food_delivery_app/core/widgets/app_text_field.dart';
 import 'package:food_delivery_app/core/widgets/link_button.dart';
 import 'package:food_delivery_app/core/widgets/password_field.dart';
 import 'package:food_delivery_app/core/widgets/primary_button.dart';
-import 'package:food_delivery_app/features/auth/domain/auth_exception.dart';
 import 'package:food_delivery_app/features/auth/presentation/controllers/login_controller.dart';
 import 'package:food_delivery_app/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:food_delivery_app/features/auth/presentation/widgets/remember_me_checkbox.dart';
@@ -63,7 +63,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           rememberMe: _rememberMe,
         );
     if (!success || !mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.locationAccess);
+    // Signed in: drop every auth screen so Back can't return to them.
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.locationAccess,
+      (_) => false,
+    );
   }
 
   /*
@@ -78,21 +82,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /*
    * build - ref.watch rebuilds on every state change (for the spinner);
-   * ref.listen runs a side effect (the error snack bar) once per change.
+   * listenForErrors shows a snack bar once per failure.
    **/
   @override
   Widget build(BuildContext context) {
-    ref.listen(loginControllerProvider, (previous, next) {
-      if (next is AsyncError) {
-        final error = next.error;
-        AppSnackBar.show(
-          context,
-          error is AuthException
-              ? error.message
-              : 'Something went wrong. Please try again.',
-        );
-      }
-    });
+    ref.listenForErrors(loginControllerProvider, context);
     final isLoading = ref.watch(loginControllerProvider).isLoading;
 
     return AuthScaffold(
